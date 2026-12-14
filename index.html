@@ -543,6 +543,13 @@
     .buyer-title {
       font-weight: 800;
       font-size: 0.98rem;
+      letter-spacing: 0.4px;
+    }
+
+    .censored-stars {
+      color: #fde047;
+      letter-spacing: 2px;
+      font-weight: 900;
     }
 
     .robux-chip {
@@ -601,12 +608,20 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
       margin-top: 11px;
       padding-top: 9px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       font-size: 0.75rem;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
+    }
+
+    .admin-card-actions {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
     }
 
     .empty-card {
@@ -619,7 +634,6 @@
       font-size: 0.9rem;
     }
 
-    /* Panel Admin Disembunyikan Sepenuhnya Daripada Orang Awam */
     .admin-box {
       display: none;
       margin-top: 24px;
@@ -725,8 +739,8 @@
 
       <form id="reviewForm" onsubmit="submitReviewForm(event); return false;" novalidate>
         <div class="form-field">
-          <label for="usernameInput">Username Roblox *</label>
-          <input type="text" id="usernameInput" placeholder="Contoh: SyahPlayer99" maxlength="32" />
+          <label for="usernameInput">Nama *</label>
+          <input type="text" id="usernameInput" placeholder="Contoh: Syah" maxlength="32" />
         </div>
 
         <div class="form-field">
@@ -847,6 +861,7 @@
     var activeFilter = 0;
     var compressedProofDataUrl = "";
     var adminUnlocked = false;
+    var revealedNames = {};
     var secretTapCount = 0;
     var secretTapTimer = null;
 
@@ -900,6 +915,24 @@
     function getStarQuote(rating) {
       var r = Number(rating) || 5;
       return STAR_QUOTES[r] || STAR_QUOTES[5];
+    }
+
+    function censorNameWithStars(rawName) {
+      var clean = String(rawName || "").trim();
+      if (!clean) return "★***";
+      var firstChar = clean.charAt(0);
+      var starCount = Math.max(3, Math.min(6, clean.length - 1));
+      var stars = "";
+      for (var i = 0; i < starCount; i++) {
+        stars += "★";
+      }
+      return escapeHtml(firstChar) + '<span class="censored-stars">' + stars + "</span>";
+    }
+
+    function toggleRevealName(id) {
+      if (!adminUnlocked) return;
+      revealedNames[id] = !revealedNames[id];
+      renderAll();
     }
 
     function formatMYT(dateObj) {
@@ -1089,7 +1122,12 @@
         for (var s = 0; s < 5; s++) {
           starsHtml += s < starsCount ? "&#9733;" : "&#9734;";
         }
-        var initial = escapeHtml((item.username || "S").charAt(0));
+        var rawBuyerName = String(item.username || "Pelanggan");
+        var initial = escapeHtml(rawBuyerName.charAt(0));
+        var showFullName = adminUnlocked && !!revealedNames[item.id];
+        var displayBuyerName = showFullName
+          ? escapeHtml(rawBuyerName)
+          : censorNameWithStars(rawBuyerName);
         var quoteText = escapeHtml(item.ratingQuote || getStarQuote(starsCount));
         var commentHtml = item.comment
           ? '<p class="review-body-text">' + escapeHtml(item.comment) + "</p>"
@@ -1097,9 +1135,16 @@
         var proofHtml = item.proof
           ? '<div class="proof-box"><img src="' + escapeHtml(item.proof) + '" alt="Bukti" onclick="openLightbox(this.src)" /></div>'
           : "";
-        var delHtml = adminUnlocked
-          ? '<button type="button" class="btn btn-danger" onclick="deleteReview(\'' + escapeHtml(item.id) + '\')">Padam Ulasan</button>'
-          : "";
+
+        var adminActionsHtml = "";
+        if (adminUnlocked) {
+          var revealLabel = showFullName ? "Sensor Nama" : "Lihat Nama";
+          adminActionsHtml =
+            '<div class="admin-card-actions">' +
+              '<button type="button" class="btn btn-soft" onclick="toggleRevealName(\'' + escapeHtml(item.id) + '\')">' + revealLabel + "</button>" +
+              '<button type="button" class="btn btn-danger" onclick="deleteReview(\'' + escapeHtml(item.id) + '\')">Padam Ulasan</button>' +
+            "</div>";
+        }
 
         html +=
           '<article class="review-card">' +
@@ -1107,7 +1152,7 @@
               '<div class="buyer-wrap">' +
                 '<div class="buyer-badge-avatar">' + initial + "</div>" +
                 '<div>' +
-                  '<div class="buyer-title">' + escapeHtml(item.username) + "</div>" +
+                  '<div class="buyer-title">' + displayBuyerName + "</div>" +
                   '<span class="robux-chip">' + (Number(item.robux) || 0).toLocaleString("en-US") + " Robux</span>" +
                 "</div>" +
               "</div>" +
@@ -1120,7 +1165,7 @@
             proofHtml +
             '<div class="review-meta-foot">' +
               "<span>" + escapeHtml(item.timestampMYT || "") + "</span>" +
-              delHtml +
+              adminActionsHtml +
             "</div>" +
           "</article>";
       }
@@ -1178,7 +1223,7 @@
       var comment = byId("commentInput").value.trim();
 
       if (!username) {
-        showAlert("Sila masukkan Username Roblox anda.", "error");
+        showAlert("Sila masukkan Nama anda.", "error");
         return;
       }
       if (!robuxRaw || Math.floor(robuxNum) !== robuxNum || robuxNum < 1) {
@@ -1236,6 +1281,7 @@
         .then(function (res) {
           if (!res.ok) throw new Error("HTTP " + res.status);
           reviews = reviews.filter(function (r) { return r.id !== id; });
+          delete revealedNames[id];
           saveLocalCache();
           renderAll();
           byId("adminStatus").textContent = "Ulasan berjaya dipadam.";
@@ -1280,7 +1326,7 @@
         byId("adminBody").classList.add("open");
         byId("toggleAdminBtn").textContent = "Sorok Panel";
         byId("lockAdminBtn").style.display = "inline-flex";
-        byId("adminSubtitle").textContent = "Mod Admin Aktif • Butang padam dipaparkan";
+        byId("adminSubtitle").textContent = "Mod Admin Aktif • Butang lihat nama & padam dipaparkan";
         byId("adminStatus").textContent = "Mod Pemilik aktif.";
         renderAll();
       } else {
@@ -1290,6 +1336,7 @@
 
     function lockAdmin() {
       adminUnlocked = false;
+      revealedNames = {};
       byId("pinInput").value = "";
       byId("pinBox").style.display = "none";
       byId("adminBody").classList.remove("open");
