@@ -10,7 +10,6 @@
       --surface: rgba(20, 16, 38, 0.9);
       --surface-elevated: rgba(34, 27, 62, 0.85);
       --border: rgba(250, 204, 21, 0.24);
-      --border-festive: rgba(244, 114, 182, 0.45);
       --text: #fffdf9;
       --muted: #b8b2d1;
       --gold: #facc15;
@@ -43,7 +42,6 @@
       overflow-x: hidden;
     }
 
-    /* Hiasan Bintang & Titik Meriah di Latar */
     .festive-sparkles {
       position: fixed;
       inset: 0;
@@ -71,7 +69,6 @@
       50% { transform: translateY(-12px) scale(1.25); opacity: 0.9; }
     }
 
-    /* Jalur Hiasan Meriah Atas */
     .festive-garland {
       position: relative;
       z-index: 2;
@@ -95,7 +92,6 @@
       padding: 16px;
     }
 
-    /* Banner Meriah Utama */
     .festive-hero {
       position: relative;
       background: linear-gradient(140deg, rgba(35, 24, 66, 0.95) 0%, rgba(18, 13, 34, 0.96) 55%, rgba(36, 17, 45, 0.94) 100%);
@@ -150,6 +146,8 @@
       box-shadow: 0 8px 22px rgba(244, 114, 182, 0.38);
       flex-shrink: 0;
       transform: rotate(-3deg);
+      cursor: pointer;
+      user-select: none;
     }
 
     .hero-title {
@@ -234,7 +232,6 @@
       color: var(--muted);
     }
 
-    /* Kad Statistik Meriah */
     .stats-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -275,7 +272,6 @@
       font-weight: 700;
     }
 
-    /* Kad Borang & Panel */
     .festive-card {
       background: var(--surface);
       backdrop-filter: blur(12px);
@@ -340,7 +336,6 @@
       resize: vertical;
     }
 
-    /* Bintang & Ayat Meriah */
     .star-buttons {
       display: flex;
       gap: 8px;
@@ -474,7 +469,6 @@
       color: #d1fae5;
     }
 
-    /* Penapis Bintang */
     .reviews-top-bar {
       display: flex;
       justify-content: space-between;
@@ -507,7 +501,6 @@
       color: #fffdf9;
     }
 
-    /* Kad Ulasan Meriah */
     .review-card {
       background: linear-gradient(155deg, rgba(27, 20, 50, 0.94) 0%, rgba(15, 11, 29, 0.96) 100%);
       border: 1px solid rgba(250, 204, 21, 0.24);
@@ -626,9 +619,14 @@
       font-size: 0.9rem;
     }
 
-    /* Panel Admin */
+    /* Panel Admin Disembunyikan Sepenuhnya Daripada Orang Awam */
     .admin-box {
+      display: none;
       margin-top: 24px;
+    }
+
+    .admin-box.visible-to-owner {
+      display: block;
     }
 
     .admin-drawer {
@@ -649,7 +647,6 @@
       margin-top: 10px;
     }
 
-    /* Lightbox */
     .lightbox {
       position: fixed;
       inset: 0;
@@ -689,7 +686,7 @@
     <header class="festive-hero">
       <div class="hero-top">
         <div class="brand-box">
-          <div class="festive-emblem">&#9733;</div>
+          <div class="festive-emblem" onclick="handleSecretTap()" title="SyahStore">&#9733;</div>
           <div>
             <h1 class="hero-title">Feedback Customer <span>SyahStore</span></h1>
             <div class="ribbon-tags">
@@ -790,7 +787,7 @@
       <div id="reviewsList"></div>
     </section>
 
-    <section class="festive-card admin-box">
+    <section class="festive-card admin-box" id="adminBox">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
         <div>
           <strong style="font-size:0.94rem;">Mod Pemilik SyahStore</strong>
@@ -850,9 +847,47 @@
     var activeFilter = 0;
     var compressedProofDataUrl = "";
     var adminUnlocked = false;
+    var secretTapCount = 0;
+    var secretTapTimer = null;
 
     function byId(id) {
       return document.getElementById(id);
+    }
+
+    function revealAdminSection() {
+      byId("adminBox").classList.add("visible-to-owner");
+      byId("pinBox").style.display = "block";
+      byId("pinInput").focus();
+    }
+
+    function handleSecretTap() {
+      secretTapCount += 1;
+      clearTimeout(secretTapTimer);
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        revealAdminSection();
+        return;
+      }
+      secretTapTimer = setTimeout(function () {
+        secretTapCount = 0;
+      }, 1400);
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && String(e.key).toLowerCase() === "a") {
+        e.preventDefault();
+        revealAdminSection();
+      }
+    });
+
+    function checkUrlOwnerAccess() {
+      try {
+        var params = new URLSearchParams(window.location.search || "");
+        if (params.get("admin") === OWNER_PIN) {
+          byId("adminBox").classList.add("visible-to-owner");
+          byId("pinBox").style.display = "block";
+        }
+      } catch (e) {}
     }
 
     function getDbUrl() {
@@ -1239,6 +1274,7 @@
     function unlockAdmin() {
       if (byId("pinInput").value.trim() === OWNER_PIN) {
         adminUnlocked = true;
+        byId("adminBox").classList.add("visible-to-owner");
         byId("pinInput").value = "";
         byId("pinBox").style.display = "none";
         byId("adminBody").classList.add("open");
@@ -1261,6 +1297,7 @@
       byId("lockAdminBtn").style.display = "none";
       byId("adminSubtitle").textContent = "Terkunci • Khas untuk pentadbir kedai";
       byId("adminStatus").textContent = "";
+      byId("adminBox").classList.remove("visible-to-owner");
       renderAll();
     }
 
@@ -1362,6 +1399,7 @@
     setRating(5);
     updateClock();
     setInterval(updateClock, 1000);
+    checkUrlOwnerAccess();
     loadLocalCache();
     renderAll();
     fetchCloudReviews();
