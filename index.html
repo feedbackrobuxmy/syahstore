@@ -3,22 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Feedback Customer SyahStore — Rasmi</title>
+  <title>Feedback Customer SyahStore — Papan Ulasan Rasmi</title>
   <style>
     :root {
-      --bg: #07070a;
-      --bg-glow: radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.12) 0%, rgba(220, 38, 38, 0.08) 32%, rgba(7, 7, 10, 0) 70%);
-      --surface: #121217;
-      --surface-elevated: #181820;
-      --border: #282834;
-      --border-gold: rgba(250, 204, 21, 0.35);
+      --bg: #060609;
+      --bg-mesh:
+        radial-gradient(ellipse 85% 45% at 50% -5%, rgba(250, 204, 21, 0.16), transparent 65%),
+        radial-gradient(ellipse 55% 35% at 100% 15%, rgba(220, 38, 38, 0.11), transparent 60%),
+        radial-gradient(ellipse 50% 35% at 0% 25%, rgba(234, 179, 8, 0.08), transparent 60%);
+      --surface: #111117;
+      --surface-elevated: #171720;
+      --border: #262633;
+      --border-gold: rgba(250, 204, 21, 0.38);
       --text: #fafafa;
       --muted: #a1a1aa;
       --gold: #facc15;
-      --gold-deep: #eab308;
+      --gold-soft: rgba(250, 204, 21, 0.13);
       --red: #dc2626;
-      --green: #16a34a;
-      --radius: 16px;
+      --green: #22c55e;
+      --radius: 18px;
     }
 
     * {
@@ -30,16 +33,18 @@
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
-      background-image: var(--bg-glow);
+      background-image: var(--bg-mesh);
       background-repeat: no-repeat;
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: 56px;
+      padding-bottom: 64px;
     }
 
-    .my-accent-bar {
+    /* Jalur Hiasan Atas */
+    .top-ribbon {
       height: 5px;
-      background: linear-gradient(90deg, #010066 0%, #010066 32%, #cc0001 32%, #cc0001 66%, #ffcc00 66%, #ffcc00 100%);
+      background: linear-gradient(90deg, #010066 0%, #010066 30%, #cc0001 30%, #cc0001 65%, #facc15 65%, #facc15 100%);
+      box-shadow: 0 2px 14px rgba(250, 204, 21, 0.35);
     }
 
     .container {
@@ -48,84 +53,111 @@
       padding: 16px;
     }
 
-    header {
+    /* Banner Utama Dekoratif */
+    .hero-card {
       position: relative;
-      background: linear-gradient(145deg, #16161e 0%, #0e0e13 100%);
+      background: linear-gradient(155deg, #171721 0%, #0d0d12 100%);
       border: 1px solid var(--border-gold);
       border-radius: var(--radius);
       padding: 20px;
       margin-bottom: 16px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      overflow: hidden;
     }
 
-    .header-top {
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      top: -50px;
+      right: -40px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.18), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
-    .brand-wrap {
+    .brand-group {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #facc15 0%, #ca8a04 100%);
+    .crest-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #fde047 0%, #ca8a04 100%);
       color: #09090b;
       font-weight: 900;
-      font-size: 1.15rem;
+      font-size: 1.25rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 6px 18px rgba(250, 204, 21, 0.35);
       flex-shrink: 0;
     }
 
     .brand-title {
       margin: 0;
-      font-size: 1.25rem;
-      font-weight: 800;
+      font-size: 1.28rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
     }
 
     .brand-title span {
-      color: var(--gold);
+      background: linear-gradient(90deg, #fde047, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
-    .verified-tag {
-      display: inline-block;
-      font-size: 0.7rem;
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .tag-pill {
+      font-size: 0.69rem;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #fde047;
-      background: rgba(250, 204, 21, 0.12);
-      border: 1px solid rgba(250, 204, 21, 0.3);
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
-      margin-top: 2px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(250, 204, 21, 0.3);
+      color: #fde047;
     }
 
-    .myt-badge {
+    .tag-pill.alt {
+      background: rgba(220, 38, 38, 0.14);
+      border-color: rgba(220, 38, 38, 0.35);
+      color: #fca5a5;
+    }
+
+    .clock-pill {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      background: rgba(24, 24, 32, 0.95);
+      background: rgba(10, 10, 14, 0.9);
       border: 1px solid var(--border);
-      padding: 6px 12px;
+      padding: 7px 12px;
       border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
+      font-size: 0.77rem;
+      font-weight: 700;
       color: #f4f4f5;
       font-variant-numeric: tabular-nums;
     }
 
-    .status-dot {
+    .pulse-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
@@ -133,16 +165,18 @@
       display: inline-block;
     }
 
-    .status-dot.ready {
-      background: #22c55e;
+    .pulse-dot.online {
+      background: var(--green);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.85);
     }
 
-    .subtitle {
+    .hero-desc {
       margin: 0;
       font-size: 0.86rem;
       color: var(--muted);
     }
 
+    /* Kad Statistik */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -150,37 +184,51 @@
       margin-bottom: 16px;
     }
 
-    .stat-card {
-      background: linear-gradient(180deg, #16161e 0%, #101015 100%);
+    .stat-box {
+      background: linear-gradient(180deg, #16161f 0%, #0f0f15 100%);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: 15px;
       padding: 14px 10px;
       text-align: center;
+      position: relative;
+      overflow: hidden;
     }
 
-    .stat-value {
-      font-size: 1.28rem;
-      font-weight: 800;
+    .stat-box::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 18%;
+      right: 18%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(250, 204, 21, 0.55), transparent);
+    }
+
+    .stat-num {
+      font-size: 1.3rem;
+      font-weight: 900;
       color: var(--gold);
       font-variant-numeric: tabular-nums;
     }
 
-    .stat-label {
-      font-size: 0.73rem;
+    .stat-lbl {
+      font-size: 0.72rem;
       color: var(--muted);
-      margin-top: 3px;
+      margin-top: 2px;
       font-weight: 600;
     }
 
+    /* Kad Borang & Panel */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 18px;
       margin-bottom: 16px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
     }
 
-    .card-title {
+    .section-heading {
       margin: 0 0 14px 0;
       font-size: 1.05rem;
       font-weight: 800;
@@ -189,12 +237,12 @@
       gap: 8px;
     }
 
-    .card-title::before {
+    .section-heading::before {
       content: "";
-      width: 4px;
-      height: 16px;
-      border-radius: 4px;
-      background: var(--gold);
+      width: 5px;
+      height: 17px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, #fde047, #ca8a04);
       display: inline-block;
     }
 
@@ -205,7 +253,7 @@
     label {
       display: block;
       font-size: 0.84rem;
-      font-weight: 600;
+      font-weight: 700;
       margin-bottom: 6px;
       color: #e4e4e7;
     }
@@ -216,13 +264,20 @@
     input[type="url"],
     textarea {
       width: 100%;
-      background: #0a0a0e;
+      background: #09090d;
       border: 1px solid var(--border);
-      border-radius: 11px;
+      border-radius: 12px;
       color: var(--text);
       padding: 11px 13px;
       font-size: 0.95rem;
       font-family: inherit;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.14);
     }
 
     textarea {
@@ -230,109 +285,121 @@
       resize: vertical;
     }
 
-    .star-picker {
+    /* Pemilih Bintang & Ayat */
+    .star-row {
       display: flex;
-      flex-wrap: wrap;
       gap: 8px;
       align-items: center;
     }
 
     .star-btn {
-      background: #0a0a0e;
+      background: #09090d;
       border: 1px solid var(--border);
-      border-radius: 11px;
-      width: 46px;
-      height: 46px;
-      font-size: 1.45rem;
+      border-radius: 12px;
+      width: 48px;
+      height: 48px;
+      font-size: 1.48rem;
       line-height: 1;
       color: #52525b;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
     .star-btn.active {
       color: var(--gold);
       border-color: var(--gold);
-      background: rgba(250, 204, 21, 0.14);
+      background: linear-gradient(180deg, rgba(250, 204, 21, 0.2), rgba(250, 204, 21, 0.05));
+      box-shadow: 0 4px 14px rgba(250, 204, 21, 0.18);
     }
 
-    .rating-caption-box {
-      margin-top: 8px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: rgba(250, 204, 21, 0.08);
-      border: 1px solid rgba(250, 204, 21, 0.28);
-      font-size: 0.84rem;
-      color: #fde047;
-      font-weight: 700;
+    .star-btn:active {
+      transform: scale(0.93);
     }
 
-    .file-box {
-      border: 1px dashed #3f3f4e;
+    .star-quote-banner {
+      margin-top: 9px;
+      padding: 9px 13px;
       border-radius: 11px;
-      padding: 12px;
-      background: #0a0a0e;
+      background: linear-gradient(90deg, rgba(250, 204, 21, 0.14), rgba(250, 204, 21, 0.04));
+      border-left: 3px solid var(--gold);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #fde047;
     }
 
-    .preview-wrap {
+    .upload-zone {
+      border: 1px dashed #3f3f52;
+      border-radius: 12px;
+      padding: 12px;
+      background: #09090d;
+    }
+
+    .preview-box {
       margin-top: 10px;
       display: none;
       align-items: center;
       gap: 12px;
     }
 
-    .preview-wrap img {
+    .preview-box img {
       width: 72px;
       height: 72px;
       object-fit: cover;
-      border-radius: 9px;
+      border-radius: 10px;
       border: 1px solid var(--border-gold);
     }
 
     .btn {
       border: none;
-      border-radius: 11px;
+      border-radius: 12px;
       padding: 12px 16px;
       font-size: 0.92rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
     }
 
-    .btn-primary {
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-gold {
       width: 100%;
-      background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+      background: linear-gradient(135deg, #fde047 0%, #eab308 100%);
       color: #09090b;
+      box-shadow: 0 6px 20px rgba(250, 204, 21, 0.25);
     }
 
-    .btn-primary:disabled {
+    .btn-gold:disabled {
       opacity: 0.6;
     }
 
-    .btn-secondary {
+    .btn-ghost {
       background: var(--surface-elevated);
       color: var(--text);
       border: 1px solid var(--border);
-      font-size: 0.82rem;
-      padding: 9px 13px;
+      font-size: 0.8rem;
+      padding: 8px 12px;
     }
 
-    .btn-danger {
+    .btn-red {
       background: rgba(220, 38, 38, 0.18);
       color: #fca5a5;
       border: 1px solid rgba(220, 38, 38, 0.45);
       font-size: 0.78rem;
-      padding: 6px 11px;
+      padding: 7px 11px;
     }
 
     .alert {
       padding: 11px 13px;
-      border-radius: 11px;
+      border-radius: 12px;
       font-size: 0.85rem;
       margin-bottom: 12px;
       display: none;
@@ -347,25 +414,52 @@
 
     .alert.success {
       display: block;
-      background: rgba(22, 163, 74, 0.16);
-      border: 1px solid rgba(22, 163, 74, 0.45);
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.45);
       color: #bbf7d0;
     }
 
-    .reviews-header {
+    /* Bar Penapis Bintang */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .filter-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: #fde047;
+    }
+
+    /* Kad Ulasan */
+    .reviews-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       gap: 8px;
     }
 
-    .review-item {
-      background: linear-gradient(180deg, #15151d 0%, #101016 100%);
+    .review-card {
+      background: linear-gradient(180deg, #15151e 0%, #0f0f15 100%);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px;
       margin-bottom: 12px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
     }
 
     .review-top {
@@ -373,24 +467,23 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
-      margin-bottom: 8px;
     }
 
-    .reviewer-row {
+    .user-meta {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
     }
 
-    .avatar-circle {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: rgba(250, 204, 21, 0.16);
+    .user-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.25), rgba(220, 38, 38, 0.22));
       border: 1px solid var(--border-gold);
       color: var(--gold);
-      font-weight: 800;
-      font-size: 0.88rem;
+      font-weight: 900;
+      font-size: 0.95rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -398,16 +491,16 @@
       text-transform: uppercase;
     }
 
-    .reviewer-name {
-      font-weight: 700;
+    .user-name {
+      font-weight: 800;
       font-size: 0.98rem;
     }
 
-    .robux-pill {
+    .robux-badge {
       display: inline-block;
       margin-top: 3px;
-      font-size: 0.75rem;
-      font-weight: 700;
+      font-size: 0.74rem;
+      font-weight: 800;
       padding: 2px 9px;
       border-radius: 999px;
       background: rgba(250, 204, 21, 0.14);
@@ -415,26 +508,26 @@
       color: var(--gold);
     }
 
-    .rating-box-right {
+    .rating-right {
       text-align: right;
     }
 
-    .review-stars {
+    .stars-display {
       color: var(--gold);
       font-size: 1.05rem;
       letter-spacing: 1px;
       white-space: nowrap;
     }
 
-    .star-quote {
+    .quote-mini {
       display: block;
-      margin-top: 3px;
-      font-size: 0.75rem;
+      margin-top: 2px;
+      font-size: 0.74rem;
       font-weight: 700;
       color: #fde047;
     }
 
-    .review-comment {
+    .review-text {
       margin: 10px 0 8px 0;
       font-size: 0.92rem;
       color: #e4e4e7;
@@ -442,67 +535,69 @@
       word-break: break-word;
     }
 
-    .review-proof {
+    .proof-thumb {
       margin-top: 8px;
     }
 
-    .review-proof img {
-      max-width: 150px;
-      max-height: 150px;
-      border-radius: 10px;
+    .proof-thumb img {
+      max-width: 155px;
+      max-height: 155px;
+      border-radius: 11px;
       border: 1px solid var(--border-gold);
       cursor: zoom-in;
       display: block;
     }
 
-    .review-footer {
+    .review-bottom {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 10px;
+      margin-top: 11px;
       padding-top: 9px;
       border-top: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
 
-    .empty-state {
+    .empty-box {
       text-align: center;
       padding: 34px 16px;
       background: var(--surface);
-      border: 1px dashed #3f3f4e;
+      border: 1px dashed #3f3f52;
       border-radius: var(--radius);
       color: var(--muted);
       font-size: 0.9rem;
     }
 
-    .owner-panel {
+    /* Panel Admin */
+    .admin-card {
       margin-top: 24px;
     }
 
-    .owner-controls {
+    .admin-body {
       display: none;
       margin-top: 14px;
       padding-top: 14px;
       border-top: 1px solid var(--border);
     }
 
-    .owner-controls.open {
+    .admin-body.open {
       display: block;
     }
 
-    .owner-btn-row {
+    .admin-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       margin-top: 10px;
     }
 
+    /* Lightbox */
     .lightbox {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.92);
+      background: rgba(0, 0, 0, 0.93);
       display: none;
       align-items: center;
       justify-content: center;
@@ -517,49 +612,52 @@
     .lightbox img {
       max-width: 100%;
       max-height: 88vh;
-      border-radius: 12px;
+      border-radius: 14px;
       border: 1px solid var(--border-gold);
     }
   </style>
 </head>
 <body>
-  <div class="my-accent-bar"></div>
+  <div class="top-ribbon"></div>
 
   <div class="container">
-    <header>
-      <div class="header-top">
-        <div class="brand-wrap">
-          <div class="brand-icon">S</div>
+    <header class="hero-card">
+      <div class="hero-top">
+        <div class="brand-group">
+          <div class="crest-badge">S</div>
           <div>
             <h1 class="brand-title">Feedback Customer <span>SyahStore</span></h1>
-            <span class="verified-tag">&#10003; Ulasan Pelanggan Rasmi</span>
+            <div class="pill-row">
+              <span class="tag-pill">&#10003; Top-Up Robux</span>
+              <span class="tag-pill alt">&#9733; Maklum Balas Pelanggan</span>
+            </div>
           </div>
         </div>
-        <div class="myt-badge">
-          <span id="cloudDot" class="status-dot"></span>
+        <div class="clock-pill">
+          <span id="cloudDot" class="pulse-dot"></span>
           <span id="mytClock">Memuatkan waktu MYT...</span>
         </div>
       </div>
-      <p class="subtitle">Kongsi maklum balas jujur selepas pembelian Robux di SyahStore.</p>
+      <p class="hero-desc">Papan ulasan pelanggan rasmi SyahStore. Kongsi pengalaman sebenar selepas pembelian Robux anda.</p>
     </header>
 
-    <section class="stats-grid" aria-label="Statistik Ulasan">
-      <div class="stat-card">
-        <div class="stat-value" id="statAvg">0.0</div>
-        <div class="stat-label">Purata Bintang</div>
+    <section class="stats-grid" aria-label="Ringkasan Statistik">
+      <div class="stat-box">
+        <div class="stat-num" id="statAvg">0.0</div>
+        <div class="stat-lbl">Purata Rating</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-value" id="statTotal">0</div>
-        <div class="stat-label">Jumlah Ulasan</div>
+      <div class="stat-box">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-lbl">Jumlah Ulasan</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-value" id="statRobux">0</div>
-        <div class="stat-label">Jumlah Robux</div>
+      <div class="stat-box">
+        <div class="stat-num" id="statRobux">0</div>
+        <div class="stat-lbl">Jumlah Robux</div>
       </div>
     </section>
 
     <section class="card">
-      <h2 class="card-title">Tulis Ulasan Anda</h2>
+      <h2 class="section-heading">Tulis Ulasan Anda</h2>
       <div id="formAlert" class="alert"></div>
 
       <form id="reviewForm" onsubmit="submitReviewForm(event); return false;" novalidate>
@@ -575,14 +673,14 @@
 
         <div class="form-group">
           <label>Penilaian Servis *</label>
-          <div class="star-picker" id="starPicker">
+          <div class="star-row" id="starPicker">
             <button type="button" class="star-btn active" onclick="setRating(1)">&#9733;</button>
             <button type="button" class="star-btn active" onclick="setRating(2)">&#9733;</button>
             <button type="button" class="star-btn active" onclick="setRating(3)">&#9733;</button>
             <button type="button" class="star-btn active" onclick="setRating(4)">&#9733;</button>
             <button type="button" class="star-btn active" onclick="setRating(5)">&#9733;</button>
           </div>
-          <div class="rating-caption-box" id="ratingCaptionBox">5 Bintang — Terbaik / Sangat berpuas hati!</div>
+          <div class="star-quote-banner" id="starQuoteBanner">5 Bintang — Terbaik / Sangat berpuas hati!</div>
         </div>
 
         <div class="form-group">
@@ -592,63 +690,73 @@
 
         <div class="form-group">
           <label for="proofInput">Gambar Bukti Pembelian (Pilihan)</label>
-          <div class="file-box">
+          <div class="upload-zone">
             <input type="file" id="proofInput" accept="image/*" onchange="handleProofFile(this)" />
-            <div class="preview-wrap" id="previewWrap">
+            <div class="preview-box" id="previewBox">
               <img id="previewImg" alt="Pratonton bukti" />
               <div>
                 <div id="previewMeta" style="font-size:0.8rem;color:#d4d4d8;"></div>
-                <button type="button" class="btn btn-secondary" onclick="clearProof()" style="margin-top:6px;">Buang Gambar</button>
+                <button type="button" class="btn btn-ghost" onclick="clearProof()" style="margin-top:6px;">Buang Gambar</button>
               </div>
             </div>
           </div>
         </div>
 
-        <button type="submit" class="btn btn-primary" id="submitBtn">Hantar Ulasan Sekarang</button>
+        <button type="submit" class="btn btn-gold" id="submitBtn">Hantar Ulasan Sekarang</button>
       </form>
     </section>
 
     <section>
-      <div class="reviews-header">
-        <h2 class="card-title" style="margin:0;">Ulasan Pelanggan</h2>
-        <button type="button" class="btn btn-secondary" onclick="fetchCloudReviews()">Muat Semula</button>
+      <div class="reviews-head">
+        <h2 class="section-heading" style="margin:0;">Ulasan Pelanggan</h2>
+        <button type="button" class="btn btn-ghost" onclick="fetchCloudReviews()">Muat Semula</button>
       </div>
+
+      <div class="filter-bar" id="filterBar">
+        <button type="button" class="filter-chip active" data-filter="0" onclick="setFilter(0)">Semua</button>
+        <button type="button" class="filter-chip" data-filter="5" onclick="setFilter(5)">5 &#9733;</button>
+        <button type="button" class="filter-chip" data-filter="4" onclick="setFilter(4)">4 &#9733;</button>
+        <button type="button" class="filter-chip" data-filter="3" onclick="setFilter(3)">3 &#9733;</button>
+        <button type="button" class="filter-chip" data-filter="2" onclick="setFilter(2)">2 &#9733;</button>
+        <button type="button" class="filter-chip" data-filter="1" onclick="setFilter(1)">1 &#9733;</button>
+      </div>
+
       <div id="reviewsList"></div>
     </section>
 
-    <section class="card owner-panel">
+    <section class="card admin-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
         <div>
-          <strong style="font-size:0.92rem;">Mod Pemilik SyahStore</strong>
-          <div id="ownerSubtext" style="font-size:0.78rem;color:var(--muted);">Terkunci &bull; Khas untuk pentadbir kedai</div>
+          <strong style="font-size:0.93rem;">Mod Pemilik SyahStore</strong>
+          <div id="adminSubtitle" style="font-size:0.77rem;color:var(--muted);">Terkunci &bull; Khas untuk pentadbir kedai</div>
         </div>
         <div style="display:flex;gap:6px;">
-          <button type="button" class="btn btn-secondary" id="toggleOwnerBtn" onclick="toggleOwnerPanel()">Buka Admin</button>
-          <button type="button" class="btn btn-danger" id="lockOwnerBtn" onclick="lockOwner()" style="display:none;">Tutup &amp; Kunci Admin</button>
+          <button type="button" class="btn btn-ghost" id="toggleAdminBtn" onclick="toggleAdminPanel()">Buka Admin</button>
+          <button type="button" class="btn btn-red" id="lockAdminBtn" onclick="lockAdmin()" style="display:none;">Tutup &amp; Kunci Admin</button>
         </div>
       </div>
 
-      <div id="ownerLockBox" style="display:none;margin-top:12px;">
+      <div id="pinBox" style="display:none;margin-top:12px;">
         <div style="display:flex;gap:8px;">
-          <input type="password" id="ownerPinInput" placeholder="Masukkan PIN Pemilik" inputmode="numeric" />
-          <button type="button" class="btn btn-primary" onclick="unlockOwner()" style="width:auto;">Sahkan</button>
-          <button type="button" class="btn btn-secondary" onclick="cancelOwnerBox()">Batal</button>
+          <input type="password" id="pinInput" placeholder="Masukkan PIN Pemilik" inputmode="numeric" />
+          <button type="button" class="btn btn-gold" onclick="unlockAdmin()" style="width:auto;">Sahkan</button>
+          <button type="button" class="btn btn-ghost" onclick="cancelPinBox()">Batal</button>
         </div>
       </div>
 
-      <div id="ownerControls" class="owner-controls">
+      <div id="adminBody" class="admin-body">
         <div class="form-group">
           <label for="dbUrlInput">URL Firebase Realtime Database</label>
           <input type="url" id="dbUrlInput" />
         </div>
-        <div class="owner-btn-row">
-          <button type="button" class="btn btn-secondary" onclick="saveDbAndSync()">Simpan URL &amp; Tarik Data</button>
-          <button type="button" class="btn btn-secondary" onclick="exportBackupJson()">Muat Turun Sandaran (.json)</button>
-          <button type="button" class="btn btn-secondary" onclick="triggerImportJson()">Upload / Pulih Sandaran (.json)</button>
-          <button type="button" class="btn btn-secondary" onclick="restoreLocalToCloud()">Muat Naik Semula Cache ke Awan</button>
+        <div class="admin-actions">
+          <button type="button" class="btn btn-ghost" onclick="saveDbAndSync()">Simpan URL &amp; Tarik Data</button>
+          <button type="button" class="btn btn-ghost" onclick="exportBackupJson()">Muat Turun Sandaran (.json)</button>
+          <button type="button" class="btn btn-ghost" onclick="triggerImportJson()">Upload / Pulih Sandaran (.json)</button>
+          <button type="button" class="btn btn-ghost" onclick="restoreLocalToCloud()">Muat Naik Semula Cache ke Awan</button>
           <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none;" onchange="handleImportJson(this)" />
         </div>
-        <div id="ownerStatus" style="margin-top:10px;font-size:0.8rem;color:#fde047;"></div>
+        <div id="adminStatus" style="margin-top:10px;font-size:0.8rem;color:#fde047;"></div>
       </div>
     </section>
   </div>
@@ -673,8 +781,9 @@
 
     var reviews = [];
     var selectedRating = 5;
+    var activeFilter = 0;
     var compressedProofDataUrl = "";
-    var ownerUnlocked = false;
+    var adminUnlocked = false;
 
     function byId(id) {
       return document.getElementById(id);
@@ -768,7 +877,21 @@
         }
       }
       var labelBintang = selectedRating === 1 ? "1 Bintang" : selectedRating + " Bintang";
-      byId("ratingCaptionBox").textContent = labelBintang + " — " + getStarQuote(selectedRating);
+      byId("starQuoteBanner").textContent = labelBintang + " — " + getStarQuote(selectedRating);
+    }
+
+    function setFilter(val) {
+      activeFilter = Number(val) || 0;
+      var chips = byId("filterBar").querySelectorAll(".filter-chip");
+      for (var i = 0; i < chips.length; i++) {
+        var f = Number(chips[i].getAttribute("data-filter"));
+        if (f === activeFilter) {
+          chips[i].classList.add("active");
+        } else {
+          chips[i].classList.remove("active");
+        }
+      }
+      renderAll();
     }
 
     function handleProofFile(input) {
@@ -798,7 +921,7 @@
           var kb = Math.round((compressedProofDataUrl.length * 3) / 4 / 1024);
           byId("previewImg").src = compressedProofDataUrl;
           byId("previewMeta").textContent = "Dimampatkan (~" + kb + " KB)";
-          byId("previewWrap").style.display = "flex";
+          byId("previewBox").style.display = "flex";
         };
         img.src = reader.result;
       };
@@ -808,7 +931,7 @@
     function clearProof() {
       compressedProofDataUrl = "";
       byId("proofInput").value = "";
-      byId("previewWrap").style.display = "none";
+      byId("previewBox").style.display = "none";
     }
 
     function saveLocalCache() {
@@ -839,15 +962,27 @@
       byId("statTotal").textContent = total.toLocaleString("en-US");
       byId("statRobux").textContent = sumRobux.toLocaleString("en-US");
 
+      var filtered = [];
+      for (var f = 0; f < reviews.length; f++) {
+        var rItem = reviews[f];
+        var rStars = Math.min(5, Math.max(1, Number(rItem.rating) || 5));
+        if (activeFilter === 0 || rStars === activeFilter) {
+          filtered.push(rItem);
+        }
+      }
+
       var listEl = byId("reviewsList");
-      if (total === 0) {
-        listEl.innerHTML = '<div class="empty-state">Belum ada ulasan lagi. Jadilah pelanggan pertama berkongsi pengalaman anda di SyahStore!</div>';
+      if (filtered.length === 0) {
+        var msgEmpty = total === 0
+          ? "Belum ada ulasan lagi. Jadilah pelanggan pertama berkongsi pengalaman anda di SyahStore!"
+          : "Tiada ulasan untuk penapis bintang yang dipilih.";
+        listEl.innerHTML = '<div class="empty-box">' + msgEmpty + "</div>";
         return;
       }
 
       var html = "";
-      for (var j = 0; j < total; j++) {
-        var item = reviews[j];
+      for (var j = 0; j < filtered.length; j++) {
+        var item = filtered[j];
         var starsCount = Math.min(5, Math.max(1, Number(item.rating) || 5));
         var starsHtml = "";
         for (var s = 0; s < 5; s++) {
@@ -856,33 +991,33 @@
         var initial = escapeHtml((item.username || "S").charAt(0));
         var quoteText = escapeHtml(item.ratingQuote || getStarQuote(starsCount));
         var commentHtml = item.comment
-          ? '<p class="review-comment">' + escapeHtml(item.comment) + "</p>"
-          : '<p class="review-comment" style="color:var(--muted);font-style:italic;">Tiada ulasan bertulis disertakan.</p>';
+          ? '<p class="review-text">' + escapeHtml(item.comment) + "</p>"
+          : '<p class="review-text" style="color:var(--muted);font-style:italic;">Tiada ulasan bertulis disertakan.</p>';
         var proofHtml = item.proof
-          ? '<div class="review-proof"><img src="' + escapeHtml(item.proof) + '" alt="Bukti" onclick="openLightbox(this.src)" /></div>'
+          ? '<div class="proof-thumb"><img src="' + escapeHtml(item.proof) + '" alt="Bukti" onclick="openLightbox(this.src)" /></div>'
           : "";
-        var delHtml = ownerUnlocked
-          ? '<button type="button" class="btn btn-danger" onclick="deleteReview(\'' + escapeHtml(item.id) + '\')">Padam Ulasan</button>'
+        var delHtml = adminUnlocked
+          ? '<button type="button" class="btn btn-red" onclick="deleteReview(\'' + escapeHtml(item.id) + '\')">Padam Ulasan</button>'
           : "";
 
         html +=
-          '<article class="review-item">' +
+          '<article class="review-card">' +
             '<div class="review-top">' +
-              '<div class="reviewer-row">' +
-                '<div class="avatar-circle">' + initial + "</div>" +
+              '<div class="user-meta">' +
+                '<div class="user-avatar">' + initial + "</div>" +
                 '<div>' +
-                  '<div class="reviewer-name">' + escapeHtml(item.username) + "</div>" +
-                  '<span class="robux-pill">' + (Number(item.robux) || 0).toLocaleString("en-US") + " Robux</span>" +
+                  '<div class="user-name">' + escapeHtml(item.username) + "</div>" +
+                  '<span class="robux-badge">' + (Number(item.robux) || 0).toLocaleString("en-US") + " Robux</span>" +
                 "</div>" +
               "</div>" +
-              '<div class="rating-box-right">' +
-                '<div class="review-stars">' + starsHtml + "</div>" +
-                '<span class="star-quote">' + quoteText + "</span>" +
+              '<div class="rating-right">' +
+                '<div class="stars-display">' + starsHtml + "</div>" +
+                '<span class="quote-mini">' + quoteText + "</span>" +
               "</div>" +
             "</div>" +
             commentHtml +
             proofHtml +
-            '<div class="review-footer">' +
+            '<div class="review-bottom">' +
               "<span>" + escapeHtml(item.timestampMYT || "") + "</span>" +
               delHtml +
             "</div>" +
@@ -899,7 +1034,7 @@
           return res.json();
         })
         .then(function (data) {
-          byId("cloudDot").classList.add("ready");
+          byId("cloudDot").classList.add("online");
           if (!data) {
             reviews = [];
           } else {
@@ -918,16 +1053,16 @@
           }
           saveLocalCache();
           renderAll();
-          if (ownerUnlocked) {
-            byId("ownerStatus").textContent = "Database awan disegerakkan (" + reviews.length + " ulasan).";
+          if (adminUnlocked) {
+            byId("adminStatus").textContent = "Database awan disegerakkan (" + reviews.length + " ulasan).";
           }
         })
         .catch(function (err) {
-          byId("cloudDot").classList.remove("ready");
+          byId("cloudDot").classList.remove("online");
           loadLocalCache();
           renderAll();
-          if (ownerUnlocked) {
-            byId("ownerStatus").textContent = "Mod tempatan / ralat awan: " + err.message;
+          if (adminUnlocked) {
+            byId("adminStatus").textContent = "Mod tempatan / ralat awan: " + err.message;
           }
         });
     }
@@ -995,17 +1130,17 @@
     }
 
     function deleteReview(id) {
-      if (!ownerUnlocked) return;
+      if (!adminUnlocked) return;
       fetch(getDbUrl() + "/reviews/" + encodeURIComponent(id) + ".json", { method: "DELETE" })
         .then(function (res) {
           if (!res.ok) throw new Error("HTTP " + res.status);
           reviews = reviews.filter(function (r) { return r.id !== id; });
           saveLocalCache();
           renderAll();
-          byId("ownerStatus").textContent = "Ulasan berjaya dipadam.";
+          byId("adminStatus").textContent = "Ulasan berjaya dipadam.";
         })
         .catch(function (err) {
-          byId("ownerStatus").textContent = "Gagal memadam: " + err.message;
+          byId("adminStatus").textContent = "Gagal memadam: " + err.message;
         });
     }
 
@@ -1019,47 +1154,47 @@
       byId("lightboxImg").src = "";
     }
 
-    function toggleOwnerPanel() {
-      if (ownerUnlocked) {
-        var controls = byId("ownerControls");
-        var isOpen = controls.classList.toggle("open");
-        byId("toggleOwnerBtn").textContent = isOpen ? "Sorok Panel" : "Buka Panel";
+    function toggleAdminPanel() {
+      if (adminUnlocked) {
+        var bodyEl = byId("adminBody");
+        var isOpen = bodyEl.classList.toggle("open");
+        byId("toggleAdminBtn").textContent = isOpen ? "Sorok Panel" : "Buka Panel";
       } else {
-        var box = byId("ownerLockBox");
+        var box = byId("pinBox");
         box.style.display = box.style.display === "none" ? "block" : "none";
       }
     }
 
-    function cancelOwnerBox() {
-      byId("ownerPinInput").value = "";
-      byId("ownerLockBox").style.display = "none";
+    function cancelPinBox() {
+      byId("pinInput").value = "";
+      byId("pinBox").style.display = "none";
     }
 
-    function unlockOwner() {
-      if (byId("ownerPinInput").value.trim() === OWNER_PIN) {
-        ownerUnlocked = true;
-        byId("ownerPinInput").value = "";
-        byId("ownerLockBox").style.display = "none";
-        byId("ownerControls").classList.add("open");
-        byId("toggleOwnerBtn").textContent = "Sorok Panel";
-        byId("lockOwnerBtn").style.display = "inline-flex";
-        byId("ownerSubtext").textContent = "Mod Admin Aktif • Butang padam dipaparkan";
-        byId("ownerStatus").textContent = "Mod Pemilik aktif.";
+    function unlockAdmin() {
+      if (byId("pinInput").value.trim() === OWNER_PIN) {
+        adminUnlocked = true;
+        byId("pinInput").value = "";
+        byId("pinBox").style.display = "none";
+        byId("adminBody").classList.add("open");
+        byId("toggleAdminBtn").textContent = "Sorok Panel";
+        byId("lockAdminBtn").style.display = "inline-flex";
+        byId("adminSubtitle").textContent = "Mod Admin Aktif • Butang padam dipaparkan";
+        byId("adminStatus").textContent = "Mod Pemilik aktif.";
         renderAll();
       } else {
         alert("PIN Pemilik salah.");
       }
     }
 
-    function lockOwner() {
-      ownerUnlocked = false;
-      byId("ownerPinInput").value = "";
-      byId("ownerLockBox").style.display = "none";
-      byId("ownerControls").classList.remove("open");
-      byId("toggleOwnerBtn").textContent = "Buka Admin";
-      byId("lockOwnerBtn").style.display = "none";
-      byId("ownerSubtext").textContent = "Terkunci • Khas untuk pentadbir kedai";
-      byId("ownerStatus").textContent = "";
+    function lockAdmin() {
+      adminUnlocked = false;
+      byId("pinInput").value = "";
+      byId("pinBox").style.display = "none";
+      byId("adminBody").classList.remove("open");
+      byId("toggleAdminBtn").textContent = "Buka Admin";
+      byId("lockAdminBtn").style.display = "none";
+      byId("adminSubtitle").textContent = "Terkunci • Khas untuk pentadbir kedai";
+      byId("adminStatus").textContent = "";
       renderAll();
     }
 
@@ -1076,7 +1211,7 @@
       a.href = URL.createObjectURL(blob);
       a.download = "syahstore_reviews_backup_" + Date.now() + ".json";
       a.click();
-      byId("ownerStatus").textContent = "Fail sandaran .json berjaya dimuat turun (" + reviews.length + " ulasan).";
+      byId("adminStatus").textContent = "Fail sandaran .json berjaya dimuat turun (" + reviews.length + " ulasan).";
     }
 
     function triggerImportJson() {
@@ -1103,11 +1238,11 @@
       }
 
       if (validItems.length === 0) {
-        byId("ownerStatus").textContent = "Tiada data ulasan sah ditemui untuk dimuat naik.";
+        byId("adminStatus").textContent = "Tiada data ulasan sah ditemui untuk dimuat naik.";
         return;
       }
 
-      byId("ownerStatus").textContent = "Sedang memuat naik " + validItems.length + " ulasan ke awan...";
+      byId("adminStatus").textContent = "Sedang memuat naik " + validItems.length + " ulasan ke awan...";
 
       var chain = Promise.resolve();
       validItems.forEach(function (payload) {
@@ -1123,10 +1258,10 @@
       chain
         .then(function () {
           fetchCloudReviews();
-          byId("ownerStatus").textContent = statusMessage + " (" + validItems.length + " ulasan).";
+          byId("adminStatus").textContent = statusMessage + " (" + validItems.length + " ulasan).";
         })
         .catch(function (err) {
-          byId("ownerStatus").textContent = "Ralat muat naik semula ke awan: " + err.message;
+          byId("adminStatus").textContent = "Ralat muat naik semula ke awan: " + err.message;
         });
     }
 
@@ -1140,7 +1275,7 @@
           if (!Array.isArray(imported)) throw new Error("Format JSON tidak sah.");
           uploadItemsToCloud(imported, "Sandaran JSON berjaya dimuat naik semula ke awan");
         } catch (err) {
-          byId("ownerStatus").textContent = "Ralat import JSON: " + err.message;
+          byId("adminStatus").textContent = "Ralat import JSON: " + err.message;
         } finally {
           input.value = "";
         }
@@ -1151,13 +1286,12 @@
     function restoreLocalToCloud() {
       loadLocalCache();
       if (!reviews || reviews.length === 0) {
-        byId("ownerStatus").textContent = "Tiada ulasan dalam cache peranti untuk dimuat naik semula.";
+        byId("adminStatus").textContent = "Tiada ulasan dalam cache peranti untuk dimuat naik semula.";
         return;
       }
       uploadItemsToCloud(reviews, "Ulasan dari cache peranti berjaya dimuat naik semula ke awan");
     }
 
-    /* Mulakan */
     byId("dbUrlInput").value = getDbUrl();
     setRating(5);
     updateClock();
