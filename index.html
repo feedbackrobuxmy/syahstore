@@ -6,45 +6,55 @@
   <title>Feedback Customer SyahStore — Papan Ulasan Rasmi</title>
   <style>
     :root {
-      --bg: #060609;
-      --bg-mesh:
-        radial-gradient(ellipse 85% 45% at 50% -5%, rgba(250, 204, 21, 0.16), transparent 65%),
-        radial-gradient(ellipse 55% 35% at 100% 15%, rgba(220, 38, 38, 0.11), transparent 60%),
-        radial-gradient(ellipse 50% 35% at 0% 25%, rgba(234, 179, 8, 0.08), transparent 60%);
-      --surface: #111117;
-      --surface-elevated: #171720;
-      --border: #262633;
-      --border-gold: rgba(250, 204, 21, 0.38);
-      --text: #fafafa;
-      --muted: #a1a1aa;
-      --gold: #facc15;
-      --gold-soft: rgba(250, 204, 21, 0.13);
-      --red: #dc2626;
-      --green: #22c55e;
-      --radius: 18px;
+      --bg: #050814;
+      --surface: rgba(15, 22, 42, 0.86);
+      --surface-solid: #0f162a;
+      --surface-soft: rgba(30, 41, 75, 0.72);
+      --border: rgba(99, 179, 237, 0.22);
+      --border-glow: rgba(56, 189, 248, 0.5);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --violet: #a855f7;
+      --gold: #fbbf24;
+      --green: #10b981;
+      --red: #f43f5e;
+      --radius: 20px;
     }
 
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: rgba(250, 204, 21, 0.25);
+      -webkit-tap-highlight-color: rgba(56, 189, 248, 0.25);
     }
 
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
-      background-image: var(--bg-mesh);
-      background-repeat: no-repeat;
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 88% 8%, rgba(168, 85, 247, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.12) 0%, transparent 50%),
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px;
       color: var(--text);
       line-height: 1.5;
       padding-bottom: 64px;
     }
 
-    /* Jalur Hiasan Atas */
-    .top-ribbon {
-      height: 5px;
-      background: linear-gradient(90deg, #010066 0%, #010066 30%, #cc0001 30%, #cc0001 65%, #facc15 65%, #facc15 100%);
-      box-shadow: 0 2px 14px rgba(250, 204, 21, 0.35);
+    /* Jalur Spektrum Neon Atas */
+    .neon-top-strip {
+      height: 4px;
+      background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc, #f472b6, #38bdf8);
+      background-size: 200% 100%;
+      animation: gradientFlow 6s linear infinite;
+      box-shadow: 0 2px 16px rgba(56, 189, 248, 0.55);
+    }
+
+    @keyframes gradientFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
     }
 
     .container {
@@ -53,200 +63,217 @@
       padding: 16px;
     }
 
-    /* Banner Utama Dekoratif */
-    .hero-card {
+    /* Hero Banner */
+    .hero-banner {
       position: relative;
-      background: linear-gradient(155deg, #171721 0%, #0d0d12 100%);
-      border: 1px solid var(--border-gold);
+      background: linear-gradient(135deg, rgba(17, 25, 52, 0.94) 0%, rgba(11, 16, 34, 0.96) 100%);
+      border: 1px solid var(--border-glow);
       border-radius: var(--radius);
       padding: 20px;
       margin-bottom: 16px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.09);
       overflow: hidden;
     }
 
-    .hero-card::before {
+    .hero-banner::after {
       content: "";
       position: absolute;
-      top: -50px;
-      right: -40px;
-      width: 150px;
-      height: 150px;
+      top: -60px;
+      right: -50px;
+      width: 170px;
+      height: 170px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(250, 204, 21, 0.18), transparent 70%);
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.28), transparent 70%);
       pointer-events: none;
     }
 
-    .hero-top {
+    .hero-header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 12px;
     }
 
-    .brand-group {
+    .brand-cluster {
       display: flex;
       align-items: center;
       gap: 12px;
     }
 
-    .crest-badge {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
-      background: linear-gradient(145deg, #fde047 0%, #ca8a04 100%);
-      color: #09090b;
+    .logo-emblem {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+      color: #050814;
       font-weight: 900;
-      font-size: 1.25rem;
+      font-size: 1.35rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 6px 18px rgba(250, 204, 21, 0.35);
+      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.4);
       flex-shrink: 0;
     }
 
-    .brand-title {
+    .store-title {
       margin: 0;
-      font-size: 1.28rem;
+      font-size: 1.3rem;
       font-weight: 900;
       letter-spacing: -0.02em;
     }
 
-    .brand-title span {
-      background: linear-gradient(90deg, #fde047, #f59e0b);
+    .store-title span {
+      background: linear-gradient(90deg, #38bdf8, #c084fc);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .pill-row {
+    .badge-strip {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 4px;
+      margin-top: 5px;
     }
 
-    .tag-pill {
-      font-size: 0.69rem;
-      font-weight: 700;
-      padding: 2px 9px;
+    .chip-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 10px;
       border-radius: 999px;
-      background: var(--gold-soft);
-      border: 1px solid rgba(250, 204, 21, 0.3);
-      color: #fde047;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #7dd3fc;
     }
 
-    .tag-pill.alt {
-      background: rgba(220, 38, 38, 0.14);
-      border-color: rgba(220, 38, 38, 0.35);
-      color: #fca5a5;
+    .chip-badge.purple {
+      background: rgba(168, 85, 247, 0.16);
+      border-color: rgba(168, 85, 247, 0.42);
+      color: #d8b4fe;
     }
 
-    .clock-pill {
+    .live-clock-box {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      background: rgba(10, 10, 14, 0.9);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
+      gap: 8px;
+      background: rgba(5, 8, 20, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      padding: 7px 13px;
       border-radius: 999px;
-      font-size: 0.77rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      color: #f4f4f5;
+      color: #e2e8f0;
       font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.08);
     }
 
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
+    .live-dot {
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      background: #ef4444;
+      background: #f43f5e;
       display: inline-block;
     }
 
-    .pulse-dot.online {
+    .live-dot.online {
       background: var(--green);
-      box-shadow: 0 0 10px rgba(34, 197, 94, 0.85);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.9);
+      animation: pulseRing 1.8s infinite;
     }
 
-    .hero-desc {
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.22); opacity: 0.75; }
+    }
+
+    .hero-sub {
       margin: 0;
       font-size: 0.86rem;
       color: var(--muted);
     }
 
     /* Kad Statistik */
-    .stats-grid {
+    .metrics-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       margin-bottom: 16px;
     }
 
-    .stat-box {
-      background: linear-gradient(180deg, #16161f 0%, #0f0f15 100%);
+    .metric-tile {
+      background: var(--surface);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 14px 10px;
+      border-radius: 17px;
+      padding: 15px 10px;
       text-align: center;
       position: relative;
       overflow: hidden;
     }
 
-    .stat-box::after {
+    .metric-tile::before {
       content: "";
       position: absolute;
-      bottom: 0;
-      left: 18%;
-      right: 18%;
+      top: 0;
+      left: 0;
+      right: 0;
       height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(250, 204, 21, 0.55), transparent);
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--violet), transparent);
     }
 
-    .stat-num {
-      font-size: 1.3rem;
+    .metric-val {
+      font-size: 1.32rem;
       font-weight: 900;
-      color: var(--gold);
+      background: linear-gradient(90deg, #f8fafc, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       font-variant-numeric: tabular-nums;
     }
 
-    .stat-lbl {
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-top: 2px;
-      font-weight: 600;
+    .metric-val.gold-grad {
+      background: linear-gradient(90deg, #fde047, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
-    /* Kad Borang & Panel */
-    .card {
+    .metric-lbl {
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 3px;
+      font-weight: 700;
+    }
+
+    /* Kad Utama */
+    .glass-card {
       background: var(--surface);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
+      padding: 19px;
       margin-bottom: 16px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 12px 30px rgba(2, 6, 23, 0.55);
     }
 
-    .section-heading {
-      margin: 0 0 14px 0;
-      font-size: 1.05rem;
+    .card-heading {
+      margin: 0 0 15px 0;
+      font-size: 1.06rem;
       font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
     }
 
-    .section-heading::before {
+    .card-heading::before {
       content: "";
       width: 5px;
-      height: 17px;
+      height: 18px;
       border-radius: 99px;
-      background: linear-gradient(180deg, #fde047, #ca8a04);
+      background: linear-gradient(180deg, #38bdf8, #a855f7);
       display: inline-block;
     }
 
-    .form-group {
+    .field-block {
       margin-bottom: 14px;
     }
 
@@ -255,7 +282,7 @@
       font-size: 0.84rem;
       font-weight: 700;
       margin-bottom: 6px;
-      color: #e4e4e7;
+      color: #e2e8f0;
     }
 
     input[type="text"],
@@ -264,97 +291,98 @@
     input[type="url"],
     textarea {
       width: 100%;
-      background: #09090d;
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      background: rgba(5, 8, 20, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 13px;
       color: var(--text);
-      padding: 11px 13px;
+      padding: 12px 14px;
       font-size: 0.95rem;
       font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     input:focus,
     textarea:focus {
       outline: none;
-      border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.14);
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
     }
 
     textarea {
-      min-height: 82px;
+      min-height: 84px;
       resize: vertical;
     }
 
-    /* Pemilih Bintang & Ayat */
-    .star-row {
+    /* Pemilih Bintang Interaktif */
+    .stars-selector {
       display: flex;
       gap: 8px;
       align-items: center;
     }
 
-    .star-btn {
-      background: #09090d;
-      border: 1px solid var(--border);
-      border-radius: 12px;
+    .star-trigger {
+      background: rgba(5, 8, 20, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 13px;
       width: 48px;
       height: 48px;
-      font-size: 1.48rem;
+      font-size: 1.5rem;
       line-height: 1;
-      color: #52525b;
+      color: #475569;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .star-btn.active {
+    .star-trigger.active {
       color: var(--gold);
-      border-color: var(--gold);
-      background: linear-gradient(180deg, rgba(250, 204, 21, 0.2), rgba(250, 204, 21, 0.05));
-      box-shadow: 0 4px 14px rgba(250, 204, 21, 0.18);
+      border-color: rgba(251, 191, 36, 0.65);
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.05));
+      box-shadow: 0 4px 15px rgba(251, 191, 36, 0.22);
     }
 
-    .star-btn:active {
-      transform: scale(0.93);
+    .star-trigger:active {
+      transform: scale(0.92);
     }
 
-    .star-quote-banner {
+    .rating-caption-pill {
       margin-top: 9px;
-      padding: 9px 13px;
-      border-radius: 11px;
-      background: linear-gradient(90deg, rgba(250, 204, 21, 0.14), rgba(250, 204, 21, 0.04));
-      border-left: 3px solid var(--gold);
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.14), rgba(168, 85, 247, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.32);
       font-size: 0.84rem;
       font-weight: 700;
-      color: #fde047;
+      color: #bae6fd;
     }
 
-    .upload-zone {
-      border: 1px dashed #3f3f52;
-      border-radius: 12px;
+    .drop-area {
+      border: 1px dashed rgba(56, 189, 248, 0.35);
+      border-radius: 13px;
       padding: 12px;
-      background: #09090d;
+      background: rgba(5, 8, 20, 0.72);
     }
 
-    .preview-box {
+    .preview-strip {
       margin-top: 10px;
       display: none;
       align-items: center;
       gap: 12px;
     }
 
-    .preview-box img {
+    .preview-strip img {
       width: 72px;
       height: 72px;
       object-fit: cover;
-      border-radius: 10px;
-      border: 1px solid var(--border-gold);
+      border-radius: 11px;
+      border: 1px solid var(--border-glow);
     }
 
     .btn {
       border: none;
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 12px 16px;
       font-size: 0.92rem;
       font-weight: 800;
@@ -370,82 +398,81 @@
       transform: scale(0.98);
     }
 
-    .btn-gold {
+    .btn-neon {
       width: 100%;
-      background: linear-gradient(135deg, #fde047 0%, #eab308 100%);
-      color: #09090b;
-      box-shadow: 0 6px 20px rgba(250, 204, 21, 0.25);
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 55%, #a855f7 100%);
+      color: #050814;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.32);
     }
 
-    .btn-gold:disabled {
+    .btn-neon:disabled {
       opacity: 0.6;
     }
 
-    .btn-ghost {
-      background: var(--surface-elevated);
+    .btn-outline {
+      background: var(--surface-soft);
       color: var(--text);
       border: 1px solid var(--border);
       font-size: 0.8rem;
-      padding: 8px 12px;
+      padding: 8px 13px;
     }
 
-    .btn-red {
-      background: rgba(220, 38, 38, 0.18);
-      color: #fca5a5;
-      border: 1px solid rgba(220, 38, 38, 0.45);
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.45);
       font-size: 0.78rem;
       padding: 7px 11px;
     }
 
-    .alert {
-      padding: 11px 13px;
+    .notice {
+      padding: 11px 14px;
       border-radius: 12px;
       font-size: 0.85rem;
       margin-bottom: 12px;
       display: none;
     }
 
-    .alert.error {
+    .notice.error {
       display: block;
-      background: rgba(220, 38, 38, 0.16);
-      border: 1px solid rgba(220, 38, 38, 0.45);
-      color: #fecaca;
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
     }
 
-    .alert.success {
+    .notice.success {
       display: block;
-      background: rgba(34, 197, 94, 0.16);
-      border: 1px solid rgba(34, 197, 94, 0.45);
-      color: #bbf7d0;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
     }
 
-    /* Bar Penapis Bintang */
-    .filter-bar {
+    /* Penapis Bintang */
+    .filter-pills {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
-    .filter-chip {
+    .pill-filter {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--muted);
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 6px 13px;
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .filter-chip.active {
-      background: var(--gold-soft);
-      border-color: var(--gold);
-      color: #fde047;
+    .pill-filter.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.22));
+      border-color: var(--cyan);
+      color: #f8fafc;
     }
 
-    /* Kad Ulasan */
-    .reviews-head {
+    .list-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -453,37 +480,38 @@
       gap: 8px;
     }
 
-    .review-card {
-      background: linear-gradient(180deg, #15151e 0%, #0f0f15 100%);
+    /* Kad Ulasan Pelanggan */
+    .feedback-card {
+      background: linear-gradient(160deg, rgba(17, 24, 48, 0.92) 0%, rgba(11, 16, 33, 0.95) 100%);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px;
       margin-bottom: 12px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 10px 24px rgba(2, 6, 23, 0.45);
     }
 
-    .review-top {
+    .feedback-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
     }
 
-    .user-meta {
+    .buyer-info {
       display: flex;
       align-items: center;
       gap: 10px;
     }
 
-    .user-avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, rgba(250, 204, 21, 0.25), rgba(220, 38, 38, 0.22));
-      border: 1px solid var(--border-gold);
-      color: var(--gold);
+    .buyer-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(168, 85, 247, 0.28));
+      border: 1px solid var(--border-glow);
+      color: #7dd3fc;
       font-weight: 900;
-      font-size: 0.95rem;
+      font-size: 0.98rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -491,102 +519,102 @@
       text-transform: uppercase;
     }
 
-    .user-name {
+    .buyer-name {
       font-weight: 800;
       font-size: 0.98rem;
     }
 
-    .robux-badge {
+    .robux-tag {
       display: inline-block;
       margin-top: 3px;
       font-size: 0.74rem;
       font-weight: 800;
-      padding: 2px 9px;
+      padding: 2px 10px;
       border-radius: 999px;
-      background: rgba(250, 204, 21, 0.14);
-      border: 1px solid rgba(250, 204, 21, 0.35);
-      color: var(--gold);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
     }
 
-    .rating-right {
+    .stars-col {
       text-align: right;
     }
 
-    .stars-display {
+    .stars-glyphs {
       color: var(--gold);
       font-size: 1.05rem;
       letter-spacing: 1px;
       white-space: nowrap;
     }
 
-    .quote-mini {
+    .stars-caption {
       display: block;
       margin-top: 2px;
       font-size: 0.74rem;
       font-weight: 700;
-      color: #fde047;
+      color: #d8b4fe;
     }
 
-    .review-text {
-      margin: 10px 0 8px 0;
+    .feedback-msg {
+      margin: 11px 0 8px 0;
       font-size: 0.92rem;
-      color: #e4e4e7;
+      color: #e2e8f0;
       white-space: pre-wrap;
       word-break: break-word;
     }
 
-    .proof-thumb {
+    .proof-media {
       margin-top: 8px;
     }
 
-    .proof-thumb img {
+    .proof-media img {
       max-width: 155px;
       max-height: 155px;
-      border-radius: 11px;
-      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      border: 1px solid var(--border-glow);
       cursor: zoom-in;
       display: block;
     }
 
-    .review-bottom {
+    .feedback-foot {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-top: 11px;
       padding-top: 9px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
       font-size: 0.75rem;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
 
-    .empty-box {
+    .empty-state {
       text-align: center;
-      padding: 34px 16px;
+      padding: 36px 16px;
       background: var(--surface);
-      border: 1px dashed #3f3f52;
+      border: 1px dashed rgba(56, 189, 248, 0.3);
       border-radius: var(--radius);
       color: var(--muted);
       font-size: 0.9rem;
     }
 
     /* Panel Admin */
-    .admin-card {
+    .admin-section {
       margin-top: 24px;
     }
 
-    .admin-body {
+    .admin-drawer {
       display: none;
       margin-top: 14px;
       padding-top: 14px;
       border-top: 1px solid var(--border);
     }
 
-    .admin-body.open {
+    .admin-drawer.open {
       display: block;
     }
 
-    .admin-actions {
+    .admin-btn-grid {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
@@ -597,7 +625,7 @@
     .lightbox {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.93);
+      background: rgba(2, 6, 23, 0.94);
       display: none;
       align-items: center;
       justify-content: center;
@@ -613,150 +641,150 @@
       max-width: 100%;
       max-height: 88vh;
       border-radius: 14px;
-      border: 1px solid var(--border-gold);
+      border: 1px solid var(--border-glow);
     }
   </style>
 </head>
 <body>
-  <div class="top-ribbon"></div>
+  <div class="neon-top-strip"></div>
 
   <div class="container">
-    <header class="hero-card">
-      <div class="hero-top">
-        <div class="brand-group">
-          <div class="crest-badge">S</div>
+    <header class="hero-banner">
+      <div class="hero-header">
+        <div class="brand-cluster">
+          <div class="logo-emblem">S</div>
           <div>
-            <h1 class="brand-title">Feedback Customer <span>SyahStore</span></h1>
-            <div class="pill-row">
-              <span class="tag-pill">&#10003; Top-Up Robux</span>
-              <span class="tag-pill alt">&#9733; Maklum Balas Pelanggan</span>
+            <h1 class="store-title">Feedback Customer <span>SyahStore</span></h1>
+            <div class="badge-strip">
+              <span class="chip-badge">&#10003; Top-Up Robux</span>
+              <span class="chip-badge purple">&#9733; Ulasan Sebenar</span>
             </div>
           </div>
         </div>
-        <div class="clock-pill">
-          <span id="cloudDot" class="pulse-dot"></span>
+        <div class="live-clock-box">
+          <span id="cloudDot" class="live-dot"></span>
           <span id="mytClock">Memuatkan waktu MYT...</span>
         </div>
       </div>
-      <p class="hero-desc">Papan ulasan pelanggan rasmi SyahStore. Kongsi pengalaman sebenar selepas pembelian Robux anda.</p>
+      <p class="hero-sub">Kongsi pengalaman pantas dan jujur anda selepas pembelian Robux di SyahStore.</p>
     </header>
 
-    <section class="stats-grid" aria-label="Ringkasan Statistik">
-      <div class="stat-box">
-        <div class="stat-num" id="statAvg">0.0</div>
-        <div class="stat-lbl">Purata Rating</div>
+    <section class="metrics-grid" aria-label="Statistik Ulasan">
+      <div class="metric-tile">
+        <div class="metric-val gold-grad" id="statAvg">0.0</div>
+        <div class="metric-lbl">Purata Rating</div>
       </div>
-      <div class="stat-box">
-        <div class="stat-num" id="statTotal">0</div>
-        <div class="stat-lbl">Jumlah Ulasan</div>
+      <div class="metric-tile">
+        <div class="metric-val" id="statTotal">0</div>
+        <div class="metric-lbl">Jumlah Ulasan</div>
       </div>
-      <div class="stat-box">
-        <div class="stat-num" id="statRobux">0</div>
-        <div class="stat-lbl">Jumlah Robux</div>
+      <div class="metric-tile">
+        <div class="metric-val" id="statRobux">0</div>
+        <div class="metric-lbl">Jumlah Robux</div>
       </div>
     </section>
 
-    <section class="card">
-      <h2 class="section-heading">Tulis Ulasan Anda</h2>
-      <div id="formAlert" class="alert"></div>
+    <section class="glass-card">
+      <h2 class="card-heading">Tulis Ulasan Anda</h2>
+      <div id="formAlert" class="notice"></div>
 
       <form id="reviewForm" onsubmit="submitReviewForm(event); return false;" novalidate>
-        <div class="form-group">
+        <div class="field-block">
           <label for="usernameInput">Username Roblox *</label>
           <input type="text" id="usernameInput" placeholder="Contoh: SyahPlayer99" maxlength="32" />
         </div>
 
-        <div class="form-group">
+        <div class="field-block">
           <label for="robuxInput">Jumlah Robux Dibeli *</label>
           <input type="number" id="robuxInput" placeholder="Contoh: 400" min="1" step="1" inputmode="numeric" />
         </div>
 
-        <div class="form-group">
+        <div class="field-block">
           <label>Penilaian Servis *</label>
-          <div class="star-row" id="starPicker">
-            <button type="button" class="star-btn active" onclick="setRating(1)">&#9733;</button>
-            <button type="button" class="star-btn active" onclick="setRating(2)">&#9733;</button>
-            <button type="button" class="star-btn active" onclick="setRating(3)">&#9733;</button>
-            <button type="button" class="star-btn active" onclick="setRating(4)">&#9733;</button>
-            <button type="button" class="star-btn active" onclick="setRating(5)">&#9733;</button>
+          <div class="stars-selector" id="starPicker">
+            <button type="button" class="star-trigger active" onclick="setRating(1)">&#9733;</button>
+            <button type="button" class="star-trigger active" onclick="setRating(2)">&#9733;</button>
+            <button type="button" class="star-trigger active" onclick="setRating(3)">&#9733;</button>
+            <button type="button" class="star-trigger active" onclick="setRating(4)">&#9733;</button>
+            <button type="button" class="star-trigger active" onclick="setRating(5)">&#9733;</button>
           </div>
-          <div class="star-quote-banner" id="starQuoteBanner">5 Bintang — Terbaik / Sangat berpuas hati!</div>
+          <div class="rating-caption-pill" id="starQuoteBanner">5 Bintang — Terbaik / Sangat berpuas hati!</div>
         </div>
 
-        <div class="form-group">
+        <div class="field-block">
           <label for="commentInput">Ulasan / Komen</label>
           <textarea id="commentInput" placeholder="Kongsi pengalaman pembelian anda..." maxlength="500"></textarea>
         </div>
 
-        <div class="form-group">
+        <div class="field-block">
           <label for="proofInput">Gambar Bukti Pembelian (Pilihan)</label>
-          <div class="upload-zone">
+          <div class="drop-area">
             <input type="file" id="proofInput" accept="image/*" onchange="handleProofFile(this)" />
-            <div class="preview-box" id="previewBox">
+            <div class="preview-strip" id="previewBox">
               <img id="previewImg" alt="Pratonton bukti" />
               <div>
-                <div id="previewMeta" style="font-size:0.8rem;color:#d4d4d8;"></div>
-                <button type="button" class="btn btn-ghost" onclick="clearProof()" style="margin-top:6px;">Buang Gambar</button>
+                <div id="previewMeta" style="font-size:0.8rem;color:#cbd5e1;"></div>
+                <button type="button" class="btn btn-outline" onclick="clearProof()" style="margin-top:6px;">Buang Gambar</button>
               </div>
             </div>
           </div>
         </div>
 
-        <button type="submit" class="btn btn-gold" id="submitBtn">Hantar Ulasan Sekarang</button>
+        <button type="submit" class="btn btn-neon" id="submitBtn">Hantar Ulasan Sekarang</button>
       </form>
     </section>
 
     <section>
-      <div class="reviews-head">
-        <h2 class="section-heading" style="margin:0;">Ulasan Pelanggan</h2>
-        <button type="button" class="btn btn-ghost" onclick="fetchCloudReviews()">Muat Semula</button>
+      <div class="list-header">
+        <h2 class="card-heading" style="margin:0;">Ulasan Pelanggan</h2>
+        <button type="button" class="btn btn-outline" onclick="fetchCloudReviews()">Muat Semula</button>
       </div>
 
-      <div class="filter-bar" id="filterBar">
-        <button type="button" class="filter-chip active" data-filter="0" onclick="setFilter(0)">Semua</button>
-        <button type="button" class="filter-chip" data-filter="5" onclick="setFilter(5)">5 &#9733;</button>
-        <button type="button" class="filter-chip" data-filter="4" onclick="setFilter(4)">4 &#9733;</button>
-        <button type="button" class="filter-chip" data-filter="3" onclick="setFilter(3)">3 &#9733;</button>
-        <button type="button" class="filter-chip" data-filter="2" onclick="setFilter(2)">2 &#9733;</button>
-        <button type="button" class="filter-chip" data-filter="1" onclick="setFilter(1)">1 &#9733;</button>
+      <div class="filter-pills" id="filterBar">
+        <button type="button" class="pill-filter active" data-filter="0" onclick="setFilter(0)">Semua</button>
+        <button type="button" class="pill-filter" data-filter="5" onclick="setFilter(5)">5 &#9733;</button>
+        <button type="button" class="pill-filter" data-filter="4" onclick="setFilter(4)">4 &#9733;</button>
+        <button type="button" class="pill-filter" data-filter="3" onclick="setFilter(3)">3 &#9733;</button>
+        <button type="button" class="pill-filter" data-filter="2" onclick="setFilter(2)">2 &#9733;</button>
+        <button type="button" class="pill-filter" data-filter="1" onclick="setFilter(1)">1 &#9733;</button>
       </div>
 
       <div id="reviewsList"></div>
     </section>
 
-    <section class="card admin-card">
+    <section class="glass-card admin-section">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
         <div>
-          <strong style="font-size:0.93rem;">Mod Pemilik SyahStore</strong>
+          <strong style="font-size:0.94rem;">Mod Pemilik SyahStore</strong>
           <div id="adminSubtitle" style="font-size:0.77rem;color:var(--muted);">Terkunci &bull; Khas untuk pentadbir kedai</div>
         </div>
         <div style="display:flex;gap:6px;">
-          <button type="button" class="btn btn-ghost" id="toggleAdminBtn" onclick="toggleAdminPanel()">Buka Admin</button>
-          <button type="button" class="btn btn-red" id="lockAdminBtn" onclick="lockAdmin()" style="display:none;">Tutup &amp; Kunci Admin</button>
+          <button type="button" class="btn btn-outline" id="toggleAdminBtn" onclick="toggleAdminPanel()">Buka Admin</button>
+          <button type="button" class="btn btn-danger" id="lockAdminBtn" onclick="lockAdmin()" style="display:none;">Tutup &amp; Kunci Admin</button>
         </div>
       </div>
 
       <div id="pinBox" style="display:none;margin-top:12px;">
         <div style="display:flex;gap:8px;">
           <input type="password" id="pinInput" placeholder="Masukkan PIN Pemilik" inputmode="numeric" />
-          <button type="button" class="btn btn-gold" onclick="unlockAdmin()" style="width:auto;">Sahkan</button>
-          <button type="button" class="btn btn-ghost" onclick="cancelPinBox()">Batal</button>
+          <button type="button" class="btn btn-neon" onclick="unlockAdmin()" style="width:auto;">Sahkan</button>
+          <button type="button" class="btn btn-outline" onclick="cancelPinBox()">Batal</button>
         </div>
       </div>
 
-      <div id="adminBody" class="admin-body">
-        <div class="form-group">
+      <div id="adminBody" class="admin-drawer">
+        <div class="field-block">
           <label for="dbUrlInput">URL Firebase Realtime Database</label>
           <input type="url" id="dbUrlInput" />
         </div>
-        <div class="admin-actions">
-          <button type="button" class="btn btn-ghost" onclick="saveDbAndSync()">Simpan URL &amp; Tarik Data</button>
-          <button type="button" class="btn btn-ghost" onclick="exportBackupJson()">Muat Turun Sandaran (.json)</button>
-          <button type="button" class="btn btn-ghost" onclick="triggerImportJson()">Upload / Pulih Sandaran (.json)</button>
-          <button type="button" class="btn btn-ghost" onclick="restoreLocalToCloud()">Muat Naik Semula Cache ke Awan</button>
+        <div class="admin-btn-grid">
+          <button type="button" class="btn btn-outline" onclick="saveDbAndSync()">Simpan URL &amp; Tarik Data</button>
+          <button type="button" class="btn btn-outline" onclick="exportBackupJson()">Muat Turun Sandaran (.json)</button>
+          <button type="button" class="btn btn-outline" onclick="triggerImportJson()">Upload / Pulih Sandaran (.json)</button>
+          <button type="button" class="btn btn-outline" onclick="restoreLocalToCloud()">Muat Naik Semula Cache ke Awan</button>
           <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none;" onchange="handleImportJson(this)" />
         </div>
-        <div id="adminStatus" style="margin-top:10px;font-size:0.8rem;color:#fde047;"></div>
+        <div id="adminStatus" style="margin-top:10px;font-size:0.8rem;color:#7dd3fc;"></div>
       </div>
     </section>
   </div>
@@ -845,13 +873,13 @@
     function showAlert(msg, type) {
       var box = byId("formAlert");
       box.textContent = msg;
-      box.className = "alert " + type;
+      box.className = "notice " + type;
     }
 
     function clearAlert() {
       var box = byId("formAlert");
       box.textContent = "";
-      box.className = "alert";
+      box.className = "notice";
     }
 
     function escapeHtml(str) {
@@ -868,7 +896,7 @@
         document.activeElement.blur();
       }
       selectedRating = Number(val) || 5;
-      var btns = byId("starPicker").querySelectorAll(".star-btn");
+      var btns = byId("starPicker").querySelectorAll(".star-trigger");
       for (var i = 0; i < btns.length; i++) {
         if (i < selectedRating) {
           btns[i].classList.add("active");
@@ -882,7 +910,7 @@
 
     function setFilter(val) {
       activeFilter = Number(val) || 0;
-      var chips = byId("filterBar").querySelectorAll(".filter-chip");
+      var chips = byId("filterBar").querySelectorAll(".pill-filter");
       for (var i = 0; i < chips.length; i++) {
         var f = Number(chips[i].getAttribute("data-filter"));
         if (f === activeFilter) {
@@ -976,7 +1004,7 @@
         var msgEmpty = total === 0
           ? "Belum ada ulasan lagi. Jadilah pelanggan pertama berkongsi pengalaman anda di SyahStore!"
           : "Tiada ulasan untuk penapis bintang yang dipilih.";
-        listEl.innerHTML = '<div class="empty-box">' + msgEmpty + "</div>";
+        listEl.innerHTML = '<div class="empty-state">' + msgEmpty + "</div>";
         return;
       }
 
@@ -991,33 +1019,33 @@
         var initial = escapeHtml((item.username || "S").charAt(0));
         var quoteText = escapeHtml(item.ratingQuote || getStarQuote(starsCount));
         var commentHtml = item.comment
-          ? '<p class="review-text">' + escapeHtml(item.comment) + "</p>"
-          : '<p class="review-text" style="color:var(--muted);font-style:italic;">Tiada ulasan bertulis disertakan.</p>';
+          ? '<p class="feedback-msg">' + escapeHtml(item.comment) + "</p>"
+          : '<p class="feedback-msg" style="color:var(--muted);font-style:italic;">Tiada ulasan bertulis disertakan.</p>';
         var proofHtml = item.proof
-          ? '<div class="proof-thumb"><img src="' + escapeHtml(item.proof) + '" alt="Bukti" onclick="openLightbox(this.src)" /></div>'
+          ? '<div class="proof-media"><img src="' + escapeHtml(item.proof) + '" alt="Bukti" onclick="openLightbox(this.src)" /></div>'
           : "";
         var delHtml = adminUnlocked
-          ? '<button type="button" class="btn btn-red" onclick="deleteReview(\'' + escapeHtml(item.id) + '\')">Padam Ulasan</button>'
+          ? '<button type="button" class="btn btn-danger" onclick="deleteReview(\'' + escapeHtml(item.id) + '\')">Padam Ulasan</button>'
           : "";
 
         html +=
-          '<article class="review-card">' +
-            '<div class="review-top">' +
-              '<div class="user-meta">' +
-                '<div class="user-avatar">' + initial + "</div>" +
+          '<article class="feedback-card">' +
+            '<div class="feedback-top">' +
+              '<div class="buyer-info">' +
+                '<div class="buyer-avatar">' + initial + "</div>" +
                 '<div>' +
-                  '<div class="user-name">' + escapeHtml(item.username) + "</div>" +
-                  '<span class="robux-badge">' + (Number(item.robux) || 0).toLocaleString("en-US") + " Robux</span>" +
+                  '<div class="buyer-name">' + escapeHtml(item.username) + "</div>" +
+                  '<span class="robux-tag">' + (Number(item.robux) || 0).toLocaleString("en-US") + " Robux</span>" +
                 "</div>" +
               "</div>" +
-              '<div class="rating-right">' +
-                '<div class="stars-display">' + starsHtml + "</div>" +
-                '<span class="quote-mini">' + quoteText + "</span>" +
+              '<div class="stars-col">' +
+                '<div class="stars-glyphs">' + starsHtml + "</div>" +
+                '<span class="stars-caption">' + quoteText + "</span>" +
               "</div>" +
             "</div>" +
             commentHtml +
             proofHtml +
-            '<div class="review-bottom">' +
+            '<div class="feedback-foot">' +
               "<span>" + escapeHtml(item.timestampMYT || "") + "</span>" +
               delHtml +
             "</div>" +
