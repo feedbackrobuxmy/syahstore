@@ -148,7 +148,7 @@
     .trust-badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       font-size: 0.74rem;
       font-weight: 700;
       padding: 4px 10px;
@@ -156,6 +156,15 @@
       background: rgba(148, 163, 184, 0.08);
       border: 1px solid var(--border);
       color: #cbd5e1;
+    }
+
+    .my-flag-icon {
+      width: 18px;
+      height: 12px;
+      border-radius: 2px;
+      display: inline-block;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
     }
 
     .trust-badge.gold {
@@ -482,6 +491,7 @@
       font-weight: 800;
       font-size: 0.96rem;
       color: var(--text);
+      letter-spacing: 0.03em;
     }
 
     .robux-tag {
@@ -630,9 +640,25 @@
       </div>
 
       <div class="trust-strip">
+        <span class="trust-badge">
+          <svg class="my-flag-icon" viewBox="0 0 28 14" aria-label="Bendera Malaysia">
+            <rect width="28" height="14" fill="#ffffff" />
+            <rect y="0" width="28" height="1.08" fill="#cc0001" />
+            <rect y="2.15" width="28" height="1.08" fill="#cc0001" />
+            <rect y="4.31" width="28" height="1.08" fill="#cc0001" />
+            <rect y="6.46" width="28" height="1.08" fill="#cc0001" />
+            <rect y="8.62" width="28" height="1.08" fill="#cc0001" />
+            <rect y="10.77" width="28" height="1.08" fill="#cc0001" />
+            <rect y="12.92" width="28" height="1.08" fill="#cc0001" />
+            <rect width="14" height="7.54" fill="#010066" />
+            <circle cx="5.6" cy="3.77" r="2.45" fill="#ffcc00" />
+            <circle cx="6.45" cy="3.77" r="2.0" fill="#010066" />
+            <polygon points="8.4,3.77 7.45,4.05 7.95,4.88 7.12,4.38 6.84,5.33 6.56,4.38 5.73,4.88 6.23,4.05 5.28,3.77 6.23,3.49 5.73,2.66 6.56,3.16 6.84,2.21 7.12,3.16 7.95,2.66 7.45,3.49" fill="#ffcc00" />
+          </svg>
+          Malaysia
+        </span>
         <span class="trust-badge gold">&#10003; Top-Up Robux</span>
         <span class="trust-badge emerald">&#9889; Pantas &amp; Dipercayai</span>
-        <span class="trust-badge">&#128204; Waktu MYT Disahkan</span>
       </div>
     </header>
 
@@ -763,7 +789,7 @@
   <script>
     var DEFAULT_DB_URL = "https://memory-customer-default-rtdb.asia-southeast1.firebasedatabase.app";
     var OWNER_PIN = "132343";
-    var STORAGE_KEY = "syahstore_feedback_cache_v10";
+    var STORAGE_KEY = "syahstore_feedback_cache_v12";
     var DB_URL_KEY = "syahstore_firebase_url_v1";
 
     var STAR_QUOTES = {
@@ -832,6 +858,13 @@
     function getStarQuote(rating) {
       var r = Number(rating) || 5;
       return STAR_QUOTES[r] || STAR_QUOTES[5];
+    }
+
+    function censorCustomerName(nameStr) {
+      var clean = String(nameStr || "").trim();
+      if (!clean) return "****";
+      if (clean.length === 1) return "****";
+      return clean.charAt(0) + "****";
     }
 
     function getHariFromDateMYT(dateObj) {
@@ -1065,8 +1098,9 @@
         for (var s = 0; s < 5; s++) {
           starsHtml += s < starsCount ? "&#9733;" : "&#9734;";
         }
-        var rawBuyerName = String(item.username || "Pelanggan");
+        var rawBuyerName = String(item.username || "Pelanggan").trim() || "Pelanggan";
         var initial = escapeHtml(rawBuyerName.charAt(0));
+        var maskedName = escapeHtml(censorCustomerName(rawBuyerName));
         var quoteText = escapeHtml(item.ratingQuote || getStarQuote(starsCount));
         var commentHtml = item.comment
           ? '<p class="feedback-comment">' + escapeHtml(item.comment) + "</p>"
@@ -1085,7 +1119,7 @@
               '<div class="customer-row">' +
                 '<div class="avatar-box">' + initial + "</div>" +
                 '<div>' +
-                  '<div class="customer-name">' + escapeHtml(rawBuyerName) + "</div>" +
+                  '<div class="customer-name">' + maskedName + "</div>" +
                   '<span class="robux-tag">' + (Number(item.robux) || 0).toLocaleString("en-US") + " Robux</span>" +
                 "</div>" +
               "</div>" +
