@@ -705,8 +705,8 @@
             <h1 class="hero-title">Feedback Customer <span>SyahStore</span></h1>
             <div class="ribbon-tags">
               <span class="festive-tag">&#10003; Top-Up Robux</span>
-              <span class="festive-tag pink">&#9829; Pelanggan Setia</span>
-              <span class="festive-tag mint">&#9889; Pantas &amp; Dipercayai</span>
+              <span class="festive-tag pink">&#9733; Nama Tersensor &#9733;</span>
+              <span class="festive-tag mint">&#9889; Meriah &amp; Pantas</span>
             </div>
           </div>
         </div>
@@ -739,8 +739,8 @@
 
       <form id="reviewForm" onsubmit="submitReviewForm(event); return false;" novalidate>
         <div class="form-field">
-          <label for="usernameInput">Nama *</label>
-          <input type="text" id="usernameInput" placeholder="Contoh: Syah" maxlength="32" />
+          <label for="customerNameInput">Nama *</label>
+          <input type="text" id="customerNameInput" placeholder="Contoh: Ali" maxlength="32" />
         </div>
 
         <div class="form-field">
@@ -845,7 +845,7 @@
   <script>
     var DEFAULT_DB_URL = "https://memory-customer-default-rtdb.asia-southeast1.firebasedatabase.app";
     var OWNER_PIN = "132343";
-    var STORAGE_KEY = "syahstore_reviews_cache_v1";
+    var STORAGE_KEY = "syahstore_reviews_cache_v4";
     var DB_URL_KEY = "syahstore_firebase_url_v1";
 
     var STAR_QUOTES = {
@@ -919,7 +919,7 @@
 
     function censorNameWithStars(rawName) {
       var clean = String(rawName || "").trim();
-      if (!clean) return "★***";
+      if (!clean) return 'P<span class="censored-stars">★★★★</span>';
       var firstChar = clean.charAt(0);
       var starCount = Math.max(3, Math.min(6, clean.length - 1));
       var stars = "";
@@ -1217,12 +1217,12 @@
       if (e) e.preventDefault();
       clearAlert();
 
-      var username = byId("usernameInput").value.trim();
+      var customerName = byId("customerNameInput").value.trim();
       var robuxRaw = byId("robuxInput").value.trim();
       var robuxNum = Number(robuxRaw);
       var comment = byId("commentInput").value.trim();
 
-      if (!username) {
+      if (!customerName) {
         showAlert("Sila masukkan Nama anda.", "error");
         return;
       }
@@ -1232,7 +1232,7 @@
       }
 
       var newReview = {
-        username: username,
+        username: customerName,
         robux: robuxNum,
         rating: selectedRating,
         ratingQuote: getStarQuote(selectedRating),
