@@ -3,28 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Feedback Customer SyahStore — Papan Ulasan Rasmi</title>
+  <title>Feedback Customer SyahStore — Papan Ulasan Meriah</title>
   <style>
     :root {
-      --bg: #050814;
-      --surface: rgba(15, 22, 42, 0.86);
-      --surface-solid: #0f162a;
-      --surface-soft: rgba(30, 41, 75, 0.72);
-      --border: rgba(99, 179, 237, 0.22);
-      --border-glow: rgba(56, 189, 248, 0.5);
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #080612;
+      --surface: rgba(20, 16, 38, 0.9);
+      --surface-elevated: rgba(34, 27, 62, 0.85);
+      --border: rgba(250, 204, 21, 0.24);
+      --border-festive: rgba(244, 114, 182, 0.45);
+      --text: #fffdf9;
+      --muted: #b8b2d1;
+      --gold: #facc15;
+      --pink: #f472b6;
       --cyan: #38bdf8;
-      --violet: #a855f7;
-      --gold: #fbbf24;
-      --green: #10b981;
-      --red: #f43f5e;
-      --radius: 20px;
+      --purple: #c084fc;
+      --emerald: #34d399;
+      --red: #fb7185;
+      --radius: 22px;
     }
 
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: rgba(56, 189, 248, 0.25);
+      -webkit-tap-highlight-color: rgba(250, 204, 21, 0.25);
     }
 
     body {
@@ -32,62 +32,96 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
       background-image:
-        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
-        radial-gradient(circle at 88% 8%, rgba(168, 85, 247, 0.24) 0%, transparent 45%),
-        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.12) 0%, transparent 50%),
-        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+        radial-gradient(circle at 12% 8%, rgba(250, 204, 21, 0.22) 0%, transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(244, 114, 182, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.14) 0%, transparent 55%),
+        radial-gradient(circle at 20% 88%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 85% 90%, rgba(52, 211, 153, 0.14) 0%, transparent 45%);
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: 64px;
+      padding-bottom: 68px;
+      overflow-x: hidden;
     }
 
-    /* Jalur Spektrum Neon Atas */
-    .neon-top-strip {
-      height: 4px;
-      background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc, #f472b6, #38bdf8);
-      background-size: 200% 100%;
-      animation: gradientFlow 6s linear infinite;
-      box-shadow: 0 2px 16px rgba(56, 189, 248, 0.55);
+    /* Hiasan Bintang & Titik Meriah di Latar */
+    .festive-sparkles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
     }
 
-    @keyframes gradientFlow {
+    .sparkle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.55;
+      animation: floatSparkle 7s ease-in-out infinite;
+    }
+
+    .sparkle.s1 { width: 8px; height: 8px; top: 9%; left: 8%; background: var(--gold); animation-delay: 0s; }
+    .sparkle.s2 { width: 10px; height: 10px; top: 18%; right: 10%; background: var(--pink); animation-delay: 1.2s; }
+    .sparkle.s3 { width: 7px; height: 7px; top: 42%; left: 5%; background: var(--cyan); animation-delay: 2.1s; }
+    .sparkle.s4 { width: 9px; height: 9px; top: 58%; right: 7%; background: var(--purple); animation-delay: 3s; }
+    .sparkle.s5 { width: 8px; height: 8px; top: 80%; left: 12%; background: var(--emerald); animation-delay: 4s; }
+    .sparkle.s6 { width: 10px; height: 10px; top: 88%; right: 14%; background: var(--gold); animation-delay: 5s; }
+
+    @keyframes floatSparkle {
+      0%, 100% { transform: translateY(0px) scale(1); opacity: 0.45; }
+      50% { transform: translateY(-12px) scale(1.25); opacity: 0.9; }
+    }
+
+    /* Jalur Hiasan Meriah Atas */
+    .festive-garland {
+      position: relative;
+      z-index: 2;
+      height: 6px;
+      background: linear-gradient(90deg, #facc15, #f472b6, #c084fc, #38bdf8, #34d399, #facc15);
+      background-size: 240% 100%;
+      animation: garlandMove 5s linear infinite;
+      box-shadow: 0 3px 18px rgba(244, 114, 182, 0.45);
+    }
+
+    @keyframes garlandMove {
       0% { background-position: 0% 50%; }
-      100% { background-position: 200% 50%; }
+      100% { background-position: 240% 50%; }
     }
 
     .container {
+      position: relative;
+      z-index: 1;
       max-width: 720px;
       margin: 0 auto;
       padding: 16px;
     }
 
-    /* Hero Banner */
-    .hero-banner {
+    /* Banner Meriah Utama */
+    .festive-hero {
       position: relative;
-      background: linear-gradient(135deg, rgba(17, 25, 52, 0.94) 0%, rgba(11, 16, 34, 0.96) 100%);
-      border: 1px solid var(--border-glow);
+      background: linear-gradient(140deg, rgba(35, 24, 66, 0.95) 0%, rgba(18, 13, 34, 0.96) 55%, rgba(36, 17, 45, 0.94) 100%);
+      border: 1.5px solid transparent;
+      background-clip: padding-box;
       border-radius: var(--radius);
       padding: 20px;
       margin-bottom: 16px;
-      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65), 0 0 28px rgba(244, 114, 182, 0.14);
       overflow: hidden;
     }
 
-    .hero-banner::after {
+    .festive-hero::before {
       content: "";
       position: absolute;
-      top: -60px;
-      right: -50px;
-      width: 170px;
-      height: 170px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(168, 85, 247, 0.28), transparent 70%);
+      inset: 0;
+      border-radius: var(--radius);
+      padding: 1.5px;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.7), rgba(244, 114, 182, 0.65), rgba(56, 189, 248, 0.65));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
       pointer-events: none;
     }
 
-    .hero-header {
+    .hero-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -96,184 +130,178 @@
       margin-bottom: 12px;
     }
 
-    .brand-cluster {
+    .brand-box {
       display: flex;
       align-items: center;
       gap: 12px;
     }
 
-    .logo-emblem {
-      width: 48px;
-      height: 48px;
-      border-radius: 15px;
-      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
-      color: #050814;
+    .festive-emblem {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fde047 0%, #f472b6 55%, #a855f7 100%);
+      color: #090712;
       font-weight: 900;
-      font-size: 1.35rem;
+      font-size: 1.4rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.4);
+      box-shadow: 0 8px 22px rgba(244, 114, 182, 0.38);
       flex-shrink: 0;
+      transform: rotate(-3deg);
     }
 
-    .store-title {
+    .hero-title {
       margin: 0;
-      font-size: 1.3rem;
+      font-size: 1.32rem;
       font-weight: 900;
       letter-spacing: -0.02em;
     }
 
-    .store-title span {
-      background: linear-gradient(90deg, #38bdf8, #c084fc);
+    .hero-title span {
+      background: linear-gradient(90deg, #fde047, #f472b6, #38bdf8);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .badge-strip {
+    .ribbon-tags {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
       margin-top: 5px;
     }
 
-    .chip-badge {
+    .festive-tag {
       font-size: 0.7rem;
       font-weight: 800;
       padding: 3px 10px;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.38);
-      color: #7dd3fc;
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.42);
+      color: #fef08a;
     }
 
-    .chip-badge.purple {
-      background: rgba(168, 85, 247, 0.16);
-      border-color: rgba(168, 85, 247, 0.42);
-      color: #d8b4fe;
+    .festive-tag.pink {
+      background: rgba(244, 114, 182, 0.16);
+      border-color: rgba(244, 114, 182, 0.45);
+      color: #fbcfe8;
     }
 
-    .live-clock-box {
+    .festive-tag.mint {
+      background: rgba(52, 211, 153, 0.15);
+      border-color: rgba(52, 211, 153, 0.42);
+      color: #a7f3d0;
+    }
+
+    .clock-chip {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(5, 8, 20, 0.85);
-      border: 1px solid rgba(56, 189, 248, 0.32);
+      background: rgba(11, 8, 22, 0.88);
+      border: 1px solid rgba(250, 204, 21, 0.35);
       padding: 7px 13px;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
-      color: #e2e8f0;
+      color: #fffdf9;
       font-variant-numeric: tabular-nums;
-      box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.08);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
 
-    .live-dot {
+    .status-bulb {
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: #f43f5e;
+      background: var(--red);
       display: inline-block;
     }
 
-    .live-dot.online {
-      background: var(--green);
-      box-shadow: 0 0 10px rgba(16, 185, 129, 0.9);
-      animation: pulseRing 1.8s infinite;
+    .status-bulb.online {
+      background: var(--emerald);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.9);
+      animation: bulbPulse 1.8s infinite;
     }
 
-    @keyframes pulseRing {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.22); opacity: 0.75; }
+    @keyframes bulbPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.25); }
     }
 
-    .hero-sub {
+    .hero-caption {
       margin: 0;
-      font-size: 0.86rem;
+      font-size: 0.87rem;
       color: var(--muted);
     }
 
-    /* Kad Statistik */
-    .metrics-grid {
+    /* Kad Statistik Meriah */
+    .stats-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       margin-bottom: 16px;
     }
 
-    .metric-tile {
+    .stat-panel {
       background: var(--surface);
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 17px;
+      border-radius: 18px;
       padding: 15px 10px;
       text-align: center;
       position: relative;
       overflow: hidden;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
     }
 
-    .metric-tile::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--cyan), var(--violet), transparent);
-    }
+    .stat-panel:nth-child(1) { border-top: 3px solid var(--gold); }
+    .stat-panel:nth-child(2) { border-top: 3px solid var(--pink); }
+    .stat-panel:nth-child(3) { border-top: 3px solid var(--cyan); }
 
-    .metric-val {
-      font-size: 1.32rem;
+    .stat-big {
+      font-size: 1.34rem;
       font-weight: 900;
-      background: linear-gradient(90deg, #f8fafc, #7dd3fc);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
       font-variant-numeric: tabular-nums;
     }
 
-    .metric-val.gold-grad {
-      background: linear-gradient(90deg, #fde047, #f59e0b);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+    .stat-panel:nth-child(1) .stat-big { color: #fde047; }
+    .stat-panel:nth-child(2) .stat-big { color: #f9a8d4; }
+    .stat-panel:nth-child(3) .stat-big { color: #7dd3fc; }
 
-    .metric-lbl {
+    .stat-sub {
       font-size: 0.73rem;
       color: var(--muted);
-      margin-top: 3px;
+      margin-top: 2px;
       font-weight: 700;
     }
 
-    /* Kad Utama */
-    .glass-card {
+    /* Kad Borang & Panel */
+    .festive-card {
       background: var(--surface);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 19px;
       margin-bottom: 16px;
-      box-shadow: 0 12px 30px rgba(2, 6, 23, 0.55);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
     }
 
-    .card-heading {
+    .festive-heading {
       margin: 0 0 15px 0;
-      font-size: 1.06rem;
-      font-weight: 800;
+      font-size: 1.07rem;
+      font-weight: 900;
       display: flex;
       align-items: center;
       gap: 9px;
     }
 
-    .card-heading::before {
-      content: "";
-      width: 5px;
-      height: 18px;
-      border-radius: 99px;
-      background: linear-gradient(180deg, #38bdf8, #a855f7);
-      display: inline-block;
+    .festive-heading::before {
+      content: "✦";
+      color: var(--gold);
+      font-size: 1rem;
     }
 
-    .field-block {
+    .form-field {
       margin-bottom: 14px;
     }
 
@@ -282,7 +310,7 @@
       font-size: 0.84rem;
       font-weight: 700;
       margin-bottom: 6px;
-      color: #e2e8f0;
+      color: #f3e8ff;
     }
 
     input[type="text"],
@@ -291,21 +319,20 @@
     input[type="url"],
     textarea {
       width: 100%;
-      background: rgba(5, 8, 20, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(10, 7, 22, 0.88);
+      border: 1px solid rgba(192, 132, 252, 0.25);
       border-radius: 13px;
       color: var(--text);
       padding: 12px 14px;
       font-size: 0.95rem;
       font-family: inherit;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     input:focus,
     textarea:focus {
       outline: none;
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.16);
     }
 
     textarea {
@@ -313,22 +340,22 @@
       resize: vertical;
     }
 
-    /* Pemilih Bintang Interaktif */
-    .stars-selector {
+    /* Bintang & Ayat Meriah */
+    .star-buttons {
       display: flex;
       gap: 8px;
       align-items: center;
     }
 
-    .star-trigger {
-      background: rgba(5, 8, 20, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.24);
+    .star-choice {
+      background: rgba(10, 7, 22, 0.88);
+      border: 1px solid rgba(192, 132, 252, 0.25);
       border-radius: 13px;
       width: 48px;
       height: 48px;
       font-size: 1.5rem;
       line-height: 1;
-      color: #475569;
+      color: #5b5475;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -336,48 +363,48 @@
       transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .star-trigger.active {
+    .star-choice.active {
       color: var(--gold);
-      border-color: rgba(251, 191, 36, 0.65);
-      background: linear-gradient(180deg, rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.05));
-      box-shadow: 0 4px 15px rgba(251, 191, 36, 0.22);
+      border-color: var(--gold);
+      background: linear-gradient(180deg, rgba(250, 204, 21, 0.24), rgba(244, 114, 182, 0.08));
+      box-shadow: 0 5px 16px rgba(250, 204, 21, 0.24);
     }
 
-    .star-trigger:active {
+    .star-choice:active {
       transform: scale(0.92);
     }
 
-    .rating-caption-pill {
+    .star-quote-card {
       margin-top: 9px;
-      padding: 10px 13px;
-      border-radius: 12px;
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.14), rgba(168, 85, 247, 0.12));
-      border: 1px solid rgba(56, 189, 248, 0.32);
+      padding: 10px 14px;
+      border-radius: 13px;
+      background: linear-gradient(90deg, rgba(250, 204, 21, 0.16), rgba(244, 114, 182, 0.14), rgba(56, 189, 248, 0.1));
+      border: 1px solid rgba(250, 204, 21, 0.35);
       font-size: 0.84rem;
-      font-weight: 700;
-      color: #bae6fd;
+      font-weight: 800;
+      color: #fef08a;
     }
 
-    .drop-area {
-      border: 1px dashed rgba(56, 189, 248, 0.35);
+    .upload-box {
+      border: 1.5px dashed rgba(244, 114, 182, 0.42);
       border-radius: 13px;
       padding: 12px;
-      background: rgba(5, 8, 20, 0.72);
+      background: rgba(10, 7, 22, 0.8);
     }
 
-    .preview-strip {
+    .preview-row {
       margin-top: 10px;
       display: none;
       align-items: center;
       gap: 12px;
     }
 
-    .preview-strip img {
+    .preview-row img {
       width: 72px;
       height: 72px;
       object-fit: cover;
       border-radius: 11px;
-      border: 1px solid var(--border-glow);
+      border: 1.5px solid var(--gold);
     }
 
     .btn {
@@ -398,34 +425,34 @@
       transform: scale(0.98);
     }
 
-    .btn-neon {
+    .btn-festive {
       width: 100%;
-      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 55%, #a855f7 100%);
-      color: #050814;
-      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.32);
+      background: linear-gradient(135deg, #fde047 0%, #f472b6 55%, #c084fc 100%);
+      color: #090712;
+      box-shadow: 0 8px 24px rgba(244, 114, 182, 0.34);
     }
 
-    .btn-neon:disabled {
+    .btn-festive:disabled {
       opacity: 0.6;
     }
 
-    .btn-outline {
-      background: var(--surface-soft);
+    .btn-soft {
+      background: var(--surface-elevated);
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 1px solid rgba(192, 132, 252, 0.3);
       font-size: 0.8rem;
       padding: 8px 13px;
     }
 
     .btn-danger {
-      background: rgba(244, 63, 94, 0.18);
-      color: #fda4af;
-      border: 1px solid rgba(244, 63, 94, 0.45);
+      background: rgba(251, 113, 133, 0.2);
+      color: #fecdd3;
+      border: 1px solid rgba(251, 113, 133, 0.5);
       font-size: 0.78rem;
       padding: 7px 11px;
     }
 
-    .notice {
+    .alert-box {
       padding: 11px 14px;
       border-radius: 12px;
       font-size: 0.85rem;
@@ -433,46 +460,22 @@
       display: none;
     }
 
-    .notice.error {
+    .alert-box.error {
       display: block;
-      background: rgba(244, 63, 94, 0.16);
-      border: 1px solid rgba(244, 63, 94, 0.45);
-      color: #fecdd3;
+      background: rgba(251, 113, 133, 0.18);
+      border: 1px solid rgba(251, 113, 133, 0.5);
+      color: #ffe4e6;
     }
 
-    .notice.success {
+    .alert-box.success {
       display: block;
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      color: #a7f3d0;
+      background: rgba(52, 211, 153, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #d1fae5;
     }
 
     /* Penapis Bintang */
-    .filter-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-
-    .pill-filter {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 6px 13px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .pill-filter.active {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.22));
-      border-color: var(--cyan);
-      color: #f8fafc;
-    }
-
-    .list-header {
+    .reviews-top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -480,36 +483,61 @@
       gap: 8px;
     }
 
-    /* Kad Ulasan Pelanggan */
-    .feedback-card {
-      background: linear-gradient(160deg, rgba(17, 24, 48, 0.92) 0%, rgba(11, 16, 33, 0.95) 100%);
-      border: 1px solid var(--border);
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid rgba(192, 132, 252, 0.25);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.24), rgba(244, 114, 182, 0.24));
+      border-color: var(--gold);
+      color: #fffdf9;
+    }
+
+    /* Kad Ulasan Meriah */
+    .review-card {
+      background: linear-gradient(155deg, rgba(27, 20, 50, 0.94) 0%, rgba(15, 11, 29, 0.96) 100%);
+      border: 1px solid rgba(250, 204, 21, 0.24);
+      border-left: 4px solid var(--gold);
       border-radius: var(--radius);
       padding: 16px;
       margin-bottom: 12px;
-      box-shadow: 0 10px 24px rgba(2, 6, 23, 0.45);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
     }
 
-    .feedback-top {
+    .review-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
     }
 
-    .buyer-info {
+    .buyer-wrap {
       display: flex;
       align-items: center;
       gap: 10px;
     }
 
-    .buyer-avatar {
+    .buyer-badge-avatar {
       width: 40px;
       height: 40px;
       border-radius: 13px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(168, 85, 247, 0.28));
-      border: 1px solid var(--border-glow);
-      color: #7dd3fc;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.3), rgba(244, 114, 182, 0.3));
+      border: 1px solid rgba(250, 204, 21, 0.5);
+      color: #fde047;
       font-weight: 900;
       font-size: 0.98rem;
       display: inline-flex;
@@ -519,87 +547,87 @@
       text-transform: uppercase;
     }
 
-    .buyer-name {
+    .buyer-title {
       font-weight: 800;
       font-size: 0.98rem;
     }
 
-    .robux-tag {
+    .robux-chip {
       display: inline-block;
       margin-top: 3px;
       font-size: 0.74rem;
       font-weight: 800;
       padding: 2px 10px;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
       color: #7dd3fc;
     }
 
-    .stars-col {
+    .rating-side {
       text-align: right;
     }
 
-    .stars-glyphs {
+    .stars-line {
       color: var(--gold);
-      font-size: 1.05rem;
+      font-size: 1.06rem;
       letter-spacing: 1px;
       white-space: nowrap;
     }
 
-    .stars-caption {
+    .quote-tag {
       display: block;
       margin-top: 2px;
       font-size: 0.74rem;
       font-weight: 700;
-      color: #d8b4fe;
+      color: #f9a8d4;
     }
 
-    .feedback-msg {
+    .review-body-text {
       margin: 11px 0 8px 0;
       font-size: 0.92rem;
-      color: #e2e8f0;
+      color: #f5f3ff;
       white-space: pre-wrap;
       word-break: break-word;
     }
 
-    .proof-media {
+    .proof-box {
       margin-top: 8px;
     }
 
-    .proof-media img {
+    .proof-box img {
       max-width: 155px;
       max-height: 155px;
       border-radius: 12px;
-      border: 1px solid var(--border-glow);
+      border: 1.5px solid rgba(250, 204, 21, 0.45);
       cursor: zoom-in;
       display: block;
     }
 
-    .feedback-foot {
+    .review-meta-foot {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-top: 11px;
       padding-top: 9px;
-      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
       font-size: 0.75rem;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
 
-    .empty-state {
+    .empty-card {
       text-align: center;
       padding: 36px 16px;
       background: var(--surface);
-      border: 1px dashed rgba(56, 189, 248, 0.3);
+      border: 1.5px dashed rgba(244, 114, 182, 0.38);
       border-radius: var(--radius);
       color: var(--muted);
       font-size: 0.9rem;
     }
 
     /* Panel Admin */
-    .admin-section {
+    .admin-box {
       margin-top: 24px;
     }
 
@@ -607,14 +635,14 @@
       display: none;
       margin-top: 14px;
       padding-top: 14px;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid rgba(192, 132, 252, 0.25);
     }
 
     .admin-drawer.open {
       display: block;
     }
 
-    .admin-btn-grid {
+    .admin-btn-group {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
@@ -625,7 +653,7 @@
     .lightbox {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.94);
+      background: rgba(6, 4, 14, 0.94);
       display: none;
       align-items: center;
       justify-content: center;
@@ -641,125 +669,135 @@
       max-width: 100%;
       max-height: 88vh;
       border-radius: 14px;
-      border: 1px solid var(--border-glow);
+      border: 1.5px solid var(--gold);
     }
   </style>
 </head>
 <body>
-  <div class="neon-top-strip"></div>
+  <div class="festive-sparkles" aria-hidden="true">
+    <span class="sparkle s1"></span>
+    <span class="sparkle s2"></span>
+    <span class="sparkle s3"></span>
+    <span class="sparkle s4"></span>
+    <span class="sparkle s5"></span>
+    <span class="sparkle s6"></span>
+  </div>
+
+  <div class="festive-garland"></div>
 
   <div class="container">
-    <header class="hero-banner">
-      <div class="hero-header">
-        <div class="brand-cluster">
-          <div class="logo-emblem">S</div>
+    <header class="festive-hero">
+      <div class="hero-top">
+        <div class="brand-box">
+          <div class="festive-emblem">&#9733;</div>
           <div>
-            <h1 class="store-title">Feedback Customer <span>SyahStore</span></h1>
-            <div class="badge-strip">
-              <span class="chip-badge">&#10003; Top-Up Robux</span>
-              <span class="chip-badge purple">&#9733; Ulasan Sebenar</span>
+            <h1 class="hero-title">Feedback Customer <span>SyahStore</span></h1>
+            <div class="ribbon-tags">
+              <span class="festive-tag">&#10003; Top-Up Robux</span>
+              <span class="festive-tag pink">&#9829; Pelanggan Setia</span>
+              <span class="festive-tag mint">&#9889; Pantas &amp; Dipercayai</span>
             </div>
           </div>
         </div>
-        <div class="live-clock-box">
-          <span id="cloudDot" class="live-dot"></span>
+        <div class="clock-chip">
+          <span id="cloudDot" class="status-bulb"></span>
           <span id="mytClock">Memuatkan waktu MYT...</span>
         </div>
       </div>
-      <p class="hero-sub">Kongsi pengalaman pantas dan jujur anda selepas pembelian Robux di SyahStore.</p>
+      <p class="hero-caption">Papan ulasan meriah khas untuk pelanggan SyahStore! Kongsi pengalaman top-up Robux anda dan bantu pembeli lain.</p>
     </header>
 
-    <section class="metrics-grid" aria-label="Statistik Ulasan">
-      <div class="metric-tile">
-        <div class="metric-val gold-grad" id="statAvg">0.0</div>
-        <div class="metric-lbl">Purata Rating</div>
+    <section class="stats-row" aria-label="Statistik Meriah">
+      <div class="stat-panel">
+        <div class="stat-big" id="statAvg">0.0</div>
+        <div class="stat-sub">Purata Rating</div>
       </div>
-      <div class="metric-tile">
-        <div class="metric-val" id="statTotal">0</div>
-        <div class="metric-lbl">Jumlah Ulasan</div>
+      <div class="stat-panel">
+        <div class="stat-big" id="statTotal">0</div>
+        <div class="stat-sub">Jumlah Ulasan</div>
       </div>
-      <div class="metric-tile">
-        <div class="metric-val" id="statRobux">0</div>
-        <div class="metric-lbl">Jumlah Robux</div>
+      <div class="stat-panel">
+        <div class="stat-big" id="statRobux">0</div>
+        <div class="stat-sub">Jumlah Robux</div>
       </div>
     </section>
 
-    <section class="glass-card">
-      <h2 class="card-heading">Tulis Ulasan Anda</h2>
-      <div id="formAlert" class="notice"></div>
+    <section class="festive-card">
+      <h2 class="festive-heading">Tulis Ulasan Anda</h2>
+      <div id="formAlert" class="alert-box"></div>
 
       <form id="reviewForm" onsubmit="submitReviewForm(event); return false;" novalidate>
-        <div class="field-block">
+        <div class="form-field">
           <label for="usernameInput">Username Roblox *</label>
           <input type="text" id="usernameInput" placeholder="Contoh: SyahPlayer99" maxlength="32" />
         </div>
 
-        <div class="field-block">
+        <div class="form-field">
           <label for="robuxInput">Jumlah Robux Dibeli *</label>
           <input type="number" id="robuxInput" placeholder="Contoh: 400" min="1" step="1" inputmode="numeric" />
         </div>
 
-        <div class="field-block">
+        <div class="form-field">
           <label>Penilaian Servis *</label>
-          <div class="stars-selector" id="starPicker">
-            <button type="button" class="star-trigger active" onclick="setRating(1)">&#9733;</button>
-            <button type="button" class="star-trigger active" onclick="setRating(2)">&#9733;</button>
-            <button type="button" class="star-trigger active" onclick="setRating(3)">&#9733;</button>
-            <button type="button" class="star-trigger active" onclick="setRating(4)">&#9733;</button>
-            <button type="button" class="star-trigger active" onclick="setRating(5)">&#9733;</button>
+          <div class="star-buttons" id="starPicker">
+            <button type="button" class="star-choice active" onclick="setRating(1)">&#9733;</button>
+            <button type="button" class="star-choice active" onclick="setRating(2)">&#9733;</button>
+            <button type="button" class="star-choice active" onclick="setRating(3)">&#9733;</button>
+            <button type="button" class="star-choice active" onclick="setRating(4)">&#9733;</button>
+            <button type="button" class="star-choice active" onclick="setRating(5)">&#9733;</button>
           </div>
-          <div class="rating-caption-pill" id="starQuoteBanner">5 Bintang — Terbaik / Sangat berpuas hati!</div>
+          <div class="star-quote-card" id="starQuoteBanner">5 Bintang — Terbaik / Sangat berpuas hati!</div>
         </div>
 
-        <div class="field-block">
+        <div class="form-field">
           <label for="commentInput">Ulasan / Komen</label>
           <textarea id="commentInput" placeholder="Kongsi pengalaman pembelian anda..." maxlength="500"></textarea>
         </div>
 
-        <div class="field-block">
+        <div class="form-field">
           <label for="proofInput">Gambar Bukti Pembelian (Pilihan)</label>
-          <div class="drop-area">
+          <div class="upload-box">
             <input type="file" id="proofInput" accept="image/*" onchange="handleProofFile(this)" />
-            <div class="preview-strip" id="previewBox">
+            <div class="preview-row" id="previewBox">
               <img id="previewImg" alt="Pratonton bukti" />
               <div>
-                <div id="previewMeta" style="font-size:0.8rem;color:#cbd5e1;"></div>
-                <button type="button" class="btn btn-outline" onclick="clearProof()" style="margin-top:6px;">Buang Gambar</button>
+                <div id="previewMeta" style="font-size:0.8rem;color:#e9d5ff;"></div>
+                <button type="button" class="btn btn-soft" onclick="clearProof()" style="margin-top:6px;">Buang Gambar</button>
               </div>
             </div>
           </div>
         </div>
 
-        <button type="submit" class="btn btn-neon" id="submitBtn">Hantar Ulasan Sekarang</button>
+        <button type="submit" class="btn btn-festive" id="submitBtn">Hantar Ulasan Sekarang</button>
       </form>
     </section>
 
     <section>
-      <div class="list-header">
-        <h2 class="card-heading" style="margin:0;">Ulasan Pelanggan</h2>
-        <button type="button" class="btn btn-outline" onclick="fetchCloudReviews()">Muat Semula</button>
+      <div class="reviews-top-bar">
+        <h2 class="festive-heading" style="margin:0;">Ulasan Pelanggan</h2>
+        <button type="button" class="btn btn-soft" onclick="fetchCloudReviews()">Muat Semula</button>
       </div>
 
-      <div class="filter-pills" id="filterBar">
-        <button type="button" class="pill-filter active" data-filter="0" onclick="setFilter(0)">Semua</button>
-        <button type="button" class="pill-filter" data-filter="5" onclick="setFilter(5)">5 &#9733;</button>
-        <button type="button" class="pill-filter" data-filter="4" onclick="setFilter(4)">4 &#9733;</button>
-        <button type="button" class="pill-filter" data-filter="3" onclick="setFilter(3)">3 &#9733;</button>
-        <button type="button" class="pill-filter" data-filter="2" onclick="setFilter(2)">2 &#9733;</button>
-        <button type="button" class="pill-filter" data-filter="1" onclick="setFilter(1)">1 &#9733;</button>
+      <div class="filter-row" id="filterBar">
+        <button type="button" class="filter-btn active" data-filter="0" onclick="setFilter(0)">Semua</button>
+        <button type="button" class="filter-btn" data-filter="5" onclick="setFilter(5)">5 &#9733;</button>
+        <button type="button" class="filter-btn" data-filter="4" onclick="setFilter(4)">4 &#9733;</button>
+        <button type="button" class="filter-btn" data-filter="3" onclick="setFilter(3)">3 &#9733;</button>
+        <button type="button" class="filter-btn" data-filter="2" onclick="setFilter(2)">2 &#9733;</button>
+        <button type="button" class="filter-btn" data-filter="1" onclick="setFilter(1)">1 &#9733;</button>
       </div>
 
       <div id="reviewsList"></div>
     </section>
 
-    <section class="glass-card admin-section">
+    <section class="festive-card admin-box">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
         <div>
           <strong style="font-size:0.94rem;">Mod Pemilik SyahStore</strong>
           <div id="adminSubtitle" style="font-size:0.77rem;color:var(--muted);">Terkunci &bull; Khas untuk pentadbir kedai</div>
         </div>
         <div style="display:flex;gap:6px;">
-          <button type="button" class="btn btn-outline" id="toggleAdminBtn" onclick="toggleAdminPanel()">Buka Admin</button>
+          <button type="button" class="btn btn-soft" id="toggleAdminBtn" onclick="toggleAdminPanel()">Buka Admin</button>
           <button type="button" class="btn btn-danger" id="lockAdminBtn" onclick="lockAdmin()" style="display:none;">Tutup &amp; Kunci Admin</button>
         </div>
       </div>
@@ -767,24 +805,24 @@
       <div id="pinBox" style="display:none;margin-top:12px;">
         <div style="display:flex;gap:8px;">
           <input type="password" id="pinInput" placeholder="Masukkan PIN Pemilik" inputmode="numeric" />
-          <button type="button" class="btn btn-neon" onclick="unlockAdmin()" style="width:auto;">Sahkan</button>
-          <button type="button" class="btn btn-outline" onclick="cancelPinBox()">Batal</button>
+          <button type="button" class="btn btn-festive" onclick="unlockAdmin()" style="width:auto;">Sahkan</button>
+          <button type="button" class="btn btn-soft" onclick="cancelPinBox()">Batal</button>
         </div>
       </div>
 
       <div id="adminBody" class="admin-drawer">
-        <div class="field-block">
+        <div class="form-field">
           <label for="dbUrlInput">URL Firebase Realtime Database</label>
           <input type="url" id="dbUrlInput" />
         </div>
-        <div class="admin-btn-grid">
-          <button type="button" class="btn btn-outline" onclick="saveDbAndSync()">Simpan URL &amp; Tarik Data</button>
-          <button type="button" class="btn btn-outline" onclick="exportBackupJson()">Muat Turun Sandaran (.json)</button>
-          <button type="button" class="btn btn-outline" onclick="triggerImportJson()">Upload / Pulih Sandaran (.json)</button>
-          <button type="button" class="btn btn-outline" onclick="restoreLocalToCloud()">Muat Naik Semula Cache ke Awan</button>
+        <div class="admin-btn-group">
+          <button type="button" class="btn btn-soft" onclick="saveDbAndSync()">Simpan URL &amp; Tarik Data</button>
+          <button type="button" class="btn btn-soft" onclick="exportBackupJson()">Muat Turun Sandaran (.json)</button>
+          <button type="button" class="btn btn-soft" onclick="triggerImportJson()">Upload / Pulih Sandaran (.json)</button>
+          <button type="button" class="btn btn-soft" onclick="restoreLocalToCloud()">Muat Naik Semula Cache ke Awan</button>
           <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none;" onchange="handleImportJson(this)" />
         </div>
-        <div id="adminStatus" style="margin-top:10px;font-size:0.8rem;color:#7dd3fc;"></div>
+        <div id="adminStatus" style="margin-top:10px;font-size:0.8rem;color:#fde047;"></div>
       </div>
     </section>
   </div>
@@ -873,13 +911,13 @@
     function showAlert(msg, type) {
       var box = byId("formAlert");
       box.textContent = msg;
-      box.className = "notice " + type;
+      box.className = "alert-box " + type;
     }
 
     function clearAlert() {
       var box = byId("formAlert");
       box.textContent = "";
-      box.className = "notice";
+      box.className = "alert-box";
     }
 
     function escapeHtml(str) {
@@ -896,7 +934,7 @@
         document.activeElement.blur();
       }
       selectedRating = Number(val) || 5;
-      var btns = byId("starPicker").querySelectorAll(".star-trigger");
+      var btns = byId("starPicker").querySelectorAll(".star-choice");
       for (var i = 0; i < btns.length; i++) {
         if (i < selectedRating) {
           btns[i].classList.add("active");
@@ -910,7 +948,7 @@
 
     function setFilter(val) {
       activeFilter = Number(val) || 0;
-      var chips = byId("filterBar").querySelectorAll(".pill-filter");
+      var chips = byId("filterBar").querySelectorAll(".filter-btn");
       for (var i = 0; i < chips.length; i++) {
         var f = Number(chips[i].getAttribute("data-filter"));
         if (f === activeFilter) {
@@ -1004,7 +1042,7 @@
         var msgEmpty = total === 0
           ? "Belum ada ulasan lagi. Jadilah pelanggan pertama berkongsi pengalaman anda di SyahStore!"
           : "Tiada ulasan untuk penapis bintang yang dipilih.";
-        listEl.innerHTML = '<div class="empty-state">' + msgEmpty + "</div>";
+        listEl.innerHTML = '<div class="empty-card">' + msgEmpty + "</div>";
         return;
       }
 
@@ -1019,33 +1057,33 @@
         var initial = escapeHtml((item.username || "S").charAt(0));
         var quoteText = escapeHtml(item.ratingQuote || getStarQuote(starsCount));
         var commentHtml = item.comment
-          ? '<p class="feedback-msg">' + escapeHtml(item.comment) + "</p>"
-          : '<p class="feedback-msg" style="color:var(--muted);font-style:italic;">Tiada ulasan bertulis disertakan.</p>';
+          ? '<p class="review-body-text">' + escapeHtml(item.comment) + "</p>"
+          : '<p class="review-body-text" style="color:var(--muted);font-style:italic;">Tiada ulasan bertulis disertakan.</p>';
         var proofHtml = item.proof
-          ? '<div class="proof-media"><img src="' + escapeHtml(item.proof) + '" alt="Bukti" onclick="openLightbox(this.src)" /></div>'
+          ? '<div class="proof-box"><img src="' + escapeHtml(item.proof) + '" alt="Bukti" onclick="openLightbox(this.src)" /></div>'
           : "";
         var delHtml = adminUnlocked
           ? '<button type="button" class="btn btn-danger" onclick="deleteReview(\'' + escapeHtml(item.id) + '\')">Padam Ulasan</button>'
           : "";
 
         html +=
-          '<article class="feedback-card">' +
-            '<div class="feedback-top">' +
-              '<div class="buyer-info">' +
-                '<div class="buyer-avatar">' + initial + "</div>" +
+          '<article class="review-card">' +
+            '<div class="review-header">' +
+              '<div class="buyer-wrap">' +
+                '<div class="buyer-badge-avatar">' + initial + "</div>" +
                 '<div>' +
-                  '<div class="buyer-name">' + escapeHtml(item.username) + "</div>" +
-                  '<span class="robux-tag">' + (Number(item.robux) || 0).toLocaleString("en-US") + " Robux</span>" +
+                  '<div class="buyer-title">' + escapeHtml(item.username) + "</div>" +
+                  '<span class="robux-chip">' + (Number(item.robux) || 0).toLocaleString("en-US") + " Robux</span>" +
                 "</div>" +
               "</div>" +
-              '<div class="stars-col">' +
-                '<div class="stars-glyphs">' + starsHtml + "</div>" +
-                '<span class="stars-caption">' + quoteText + "</span>" +
+              '<div class="rating-side">' +
+                '<div class="stars-line">' + starsHtml + "</div>" +
+                '<span class="quote-tag">' + quoteText + "</span>" +
               "</div>" +
             "</div>" +
             commentHtml +
             proofHtml +
-            '<div class="feedback-foot">' +
+            '<div class="review-meta-foot">' +
               "<span>" + escapeHtml(item.timestampMYT || "") + "</span>" +
               delHtml +
             "</div>" +
