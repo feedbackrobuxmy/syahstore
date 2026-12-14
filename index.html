@@ -3,310 +3,247 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Feedback Customer SyahStore — Papan Ulasan Meriah</title>
+  <title>Feedback Customer SyahStore — Papan Feedback Rasmi</title>
   <style>
     :root {
-      --bg: #080612;
-      --surface: rgba(20, 16, 38, 0.9);
-      --surface-elevated: rgba(34, 27, 62, 0.85);
-      --border: rgba(250, 204, 21, 0.24);
-      --text: #fffdf9;
-      --muted: #b8b2d1;
+      --bg: #070913;
+      --surface: #101526;
+      --surface-2: #161d34;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-accent: rgba(250, 204, 21, 0.34);
+      --text: #f8fafc;
+      --muted: #94a3b8;
       --gold: #facc15;
-      --pink: #f472b6;
+      --gold-soft: rgba(250, 204, 21, 0.14);
+      --violet: #a78bfa;
       --cyan: #38bdf8;
-      --purple: #c084fc;
       --emerald: #34d399;
-      --red: #fb7185;
-      --radius: 22px;
+      --rose: #fb7185;
+      --radius: 18px;
     }
 
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: rgba(250, 204, 21, 0.25);
+      -webkit-tap-highlight-color: rgba(250, 204, 21, 0.2);
     }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background-color: var(--bg);
       background-image:
-        radial-gradient(circle at 12% 8%, rgba(250, 204, 21, 0.22) 0%, transparent 40%),
-        radial-gradient(circle at 88% 12%, rgba(244, 114, 182, 0.22) 0%, transparent 42%),
-        radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.14) 0%, transparent 55%),
-        radial-gradient(circle at 20% 88%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
-        radial-gradient(circle at 85% 90%, rgba(52, 211, 153, 0.14) 0%, transparent 45%);
+        radial-gradient(ellipse 80% 45% at 50% -5%, rgba(167, 139, 250, 0.16), transparent 65%),
+        radial-gradient(ellipse 55% 35% at 88% 12%, rgba(56, 189, 248, 0.10), transparent 60%),
+        radial-gradient(ellipse 50% 35% at 12% 88%, rgba(250, 204, 21, 0.08), transparent 60%);
       color: var(--text);
-      line-height: 1.5;
-      padding-bottom: 68px;
+      line-height: 1.55;
+      padding-bottom: 72px;
       overflow-x: hidden;
     }
 
-    .festive-sparkles {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-
-    .sparkle {
-      position: absolute;
-      border-radius: 50%;
-      opacity: 0.55;
-      animation: floatSparkle 7s ease-in-out infinite;
-    }
-
-    .sparkle.s1 { width: 8px; height: 8px; top: 9%; left: 8%; background: var(--gold); animation-delay: 0s; }
-    .sparkle.s2 { width: 10px; height: 10px; top: 18%; right: 10%; background: var(--pink); animation-delay: 1.2s; }
-    .sparkle.s3 { width: 7px; height: 7px; top: 42%; left: 5%; background: var(--cyan); animation-delay: 2.1s; }
-    .sparkle.s4 { width: 9px; height: 9px; top: 58%; right: 7%; background: var(--purple); animation-delay: 3s; }
-    .sparkle.s5 { width: 8px; height: 8px; top: 80%; left: 12%; background: var(--emerald); animation-delay: 4s; }
-    .sparkle.s6 { width: 10px; height: 10px; top: 88%; right: 14%; background: var(--gold); animation-delay: 5s; }
-
-    @keyframes floatSparkle {
-      0%, 100% { transform: translateY(0px) scale(1); opacity: 0.45; }
-      50% { transform: translateY(-12px) scale(1.25); opacity: 0.9; }
-    }
-
-    .festive-garland {
-      position: relative;
-      z-index: 2;
-      height: 6px;
-      background: linear-gradient(90deg, #facc15, #f472b6, #c084fc, #38bdf8, #34d399, #facc15);
-      background-size: 240% 100%;
-      animation: garlandMove 5s linear infinite;
-      box-shadow: 0 3px 18px rgba(244, 114, 182, 0.45);
-    }
-
-    @keyframes garlandMove {
-      0% { background-position: 0% 50%; }
-      100% { background-position: 240% 50%; }
+    .top-accent-line {
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--violet), var(--cyan), var(--emerald));
     }
 
     .container {
-      position: relative;
-      z-index: 1;
       max-width: 720px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 18px 16px;
     }
 
-    .festive-hero {
-      position: relative;
-      background: linear-gradient(140deg, rgba(35, 24, 66, 0.95) 0%, rgba(18, 13, 34, 0.96) 55%, rgba(36, 17, 45, 0.94) 100%);
-      border: 1.5px solid transparent;
-      background-clip: padding-box;
+    .hero-card {
+      background: linear-gradient(160deg, rgba(22, 29, 52, 0.96) 0%, rgba(13, 18, 34, 0.98) 100%);
+      border: 1px solid var(--border-accent);
       border-radius: var(--radius);
       padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65), 0 0 28px rgba(244, 114, 182, 0.14);
-      overflow: hidden;
-    }
-
-    .festive-hero::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: var(--radius);
-      padding: 1.5px;
-      background: linear-gradient(135deg, rgba(250, 204, 21, 0.7), rgba(244, 114, 182, 0.65), rgba(56, 189, 248, 0.65));
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      pointer-events: none;
+      margin-bottom: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     }
 
     .hero-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 12px;
       margin-bottom: 12px;
     }
 
-    .brand-box {
+    .brand-group {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 13px;
     }
 
-    .festive-emblem {
-      width: 50px;
-      height: 50px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #fde047 0%, #f472b6 55%, #a855f7 100%);
-      color: #090712;
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #facc15 0%, #f59e0b 50%, #a78bfa 100%);
+      color: #090c16;
       font-weight: 900;
-      font-size: 1.4rem;
+      font-size: 1.35rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 8px 22px rgba(244, 114, 182, 0.38);
       flex-shrink: 0;
-      transform: rotate(-3deg);
+      box-shadow: 0 8px 20px rgba(250, 204, 21, 0.22);
       cursor: pointer;
       user-select: none;
     }
 
     .hero-title {
       margin: 0;
-      font-size: 1.32rem;
-      font-weight: 900;
+      font-size: 1.28rem;
+      font-weight: 800;
       letter-spacing: -0.02em;
     }
 
-    .hero-title span {
-      background: linear-gradient(90deg, #fde047, #f472b6, #38bdf8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .hero-title .store-highlight {
+      color: var(--gold);
     }
 
-    .ribbon-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 5px;
-    }
-
-    .festive-tag {
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: rgba(250, 204, 21, 0.16);
-      border: 1px solid rgba(250, 204, 21, 0.42);
-      color: #fef08a;
-    }
-
-    .festive-tag.pink {
-      background: rgba(244, 114, 182, 0.16);
-      border-color: rgba(244, 114, 182, 0.45);
-      color: #fbcfe8;
-    }
-
-    .festive-tag.mint {
-      background: rgba(52, 211, 153, 0.15);
-      border-color: rgba(52, 211, 153, 0.42);
-      color: #a7f3d0;
-    }
-
-    .clock-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(11, 8, 22, 0.88);
-      border: 1px solid rgba(250, 204, 21, 0.35);
-      padding: 7px 13px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #fffdf9;
-      font-variant-numeric: tabular-nums;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-    }
-
-    .status-bulb {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--red);
-      display: inline-block;
-    }
-
-    .status-bulb.online {
-      background: var(--emerald);
-      box-shadow: 0 0 10px rgba(52, 211, 153, 0.9);
-      animation: bulbPulse 1.8s infinite;
-    }
-
-    @keyframes bulbPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.25); }
-    }
-
-    .hero-caption {
-      margin: 0;
-      font-size: 0.87rem;
+    .hero-sub {
+      margin: 3px 0 0 0;
+      font-size: 0.85rem;
       color: var(--muted);
     }
 
-    .stats-row {
+    .clock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(7, 9, 19, 0.85);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--rose);
+      display: inline-block;
+    }
+
+    .status-dot.online {
+      background: var(--emerald);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
+    }
+
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .trust-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+
+    .trust-badge.gold {
+      background: var(--gold-soft);
+      border-color: rgba(250, 204, 21, 0.35);
+      color: #fde047;
+    }
+
+    .trust-badge.emerald {
+      background: rgba(52, 211, 153, 0.11);
+      border-color: rgba(52, 211, 153, 0.32);
+      color: #6ee7b7;
+    }
+
+    .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       margin-bottom: 16px;
     }
 
-    .stat-panel {
+    .stat-card {
       background: var(--surface);
-      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 15px 10px;
+      border-radius: var(--radius);
+      padding: 14px 10px;
       text-align: center;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
     }
 
-    .stat-panel:nth-child(1) { border-top: 3px solid var(--gold); }
-    .stat-panel:nth-child(2) { border-top: 3px solid var(--pink); }
-    .stat-panel:nth-child(3) { border-top: 3px solid var(--cyan); }
-
-    .stat-big {
-      font-size: 1.34rem;
-      font-weight: 900;
+    .stat-value {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--text);
       font-variant-numeric: tabular-nums;
     }
 
-    .stat-panel:nth-child(1) .stat-big { color: #fde047; }
-    .stat-panel:nth-child(2) .stat-big { color: #f9a8d4; }
-    .stat-panel:nth-child(3) .stat-big { color: #7dd3fc; }
+    .stat-card:nth-child(1) .stat-value { color: var(--gold); }
+    .stat-card:nth-child(2) .stat-value { color: var(--violet); }
+    .stat-card:nth-child(3) .stat-value { color: var(--cyan); }
 
-    .stat-sub {
-      font-size: 0.73rem;
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 700;
       color: var(--muted);
       margin-top: 2px;
-      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
-    .festive-card {
+    .panel-card {
       background: var(--surface);
-      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 19px;
+      padding: 20px;
       margin-bottom: 16px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
 
-    .festive-heading {
-      margin: 0 0 15px 0;
-      font-size: 1.07rem;
-      font-weight: 900;
+    .section-title {
+      margin: 0 0 16px 0;
+      font-size: 1.04rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
     }
 
-    .festive-heading::before {
-      content: "✦";
-      color: var(--gold);
-      font-size: 1rem;
+    .section-title::before {
+      content: "";
+      width: 4px;
+      height: 18px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--gold), var(--violet));
+      display: inline-block;
     }
 
-    .form-field {
+    .field-group {
       margin-bottom: 14px;
     }
 
     label {
       display: block;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
+      color: #e2e8f0;
       margin-bottom: 6px;
-      color: #f3e8ff;
     }
 
     input[type="text"],
@@ -315,98 +252,98 @@
     input[type="url"],
     textarea {
       width: 100%;
-      background: rgba(10, 7, 22, 0.88);
-      border: 1px solid rgba(192, 132, 252, 0.25);
-      border-radius: 13px;
+      background: #090d1a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
       color: var(--text);
-      padding: 12px 14px;
-      font-size: 0.95rem;
+      padding: 11px 13px;
+      font-size: 0.94rem;
       font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     input:focus,
     textarea:focus {
       outline: none;
       border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.16);
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.14);
     }
 
     textarea {
-      min-height: 84px;
+      min-height: 82px;
       resize: vertical;
     }
 
-    .star-buttons {
+    .rating-row {
       display: flex;
       gap: 8px;
       align-items: center;
     }
 
-    .star-choice {
-      background: rgba(10, 7, 22, 0.88);
-      border: 1px solid rgba(192, 132, 252, 0.25);
-      border-radius: 13px;
-      width: 48px;
-      height: 48px;
-      font-size: 1.5rem;
+    .star-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #090d1a;
+      color: #475569;
+      font-size: 1.42rem;
       line-height: 1;
-      color: #5b5475;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
-    .star-choice.active {
+    .star-btn.active {
       color: var(--gold);
-      border-color: var(--gold);
-      background: linear-gradient(180deg, rgba(250, 204, 21, 0.24), rgba(244, 114, 182, 0.08));
-      box-shadow: 0 5px 16px rgba(250, 204, 21, 0.24);
+      border-color: rgba(250, 204, 21, 0.55);
+      background: rgba(250, 204, 21, 0.12);
     }
 
-    .star-choice:active {
-      transform: scale(0.92);
+    .star-btn:active {
+      transform: scale(0.93);
     }
 
-    .star-quote-card {
-      margin-top: 9px;
-      padding: 10px 14px;
-      border-radius: 13px;
-      background: linear-gradient(90deg, rgba(250, 204, 21, 0.16), rgba(244, 114, 182, 0.14), rgba(56, 189, 248, 0.1));
-      border: 1px solid rgba(250, 204, 21, 0.35);
-      font-size: 0.84rem;
-      font-weight: 800;
+    .rating-note {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: rgba(250, 204, 21, 0.08);
+      border: 1px solid rgba(250, 204, 21, 0.24);
+      font-size: 0.82rem;
+      font-weight: 700;
       color: #fef08a;
     }
 
-    .upload-box {
-      border: 1.5px dashed rgba(244, 114, 182, 0.42);
-      border-radius: 13px;
+    .upload-zone {
+      border: 1px dashed rgba(148, 163, 184, 0.34);
+      border-radius: 12px;
       padding: 12px;
-      background: rgba(10, 7, 22, 0.8);
+      background: #090d1a;
     }
 
-    .preview-row {
+    .preview-box {
       margin-top: 10px;
       display: none;
       align-items: center;
       gap: 12px;
     }
 
-    .preview-row img {
-      width: 72px;
-      height: 72px;
+    .preview-box img {
+      width: 68px;
+      height: 68px;
       object-fit: cover;
-      border-radius: 11px;
-      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      border: 1px solid var(--border-accent);
     }
 
     .btn {
       border: none;
-      border-radius: 13px;
-      padding: 12px 16px;
-      font-size: 0.92rem;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
@@ -420,56 +357,57 @@
       transform: scale(0.98);
     }
 
-    .btn-festive {
+    .btn-primary {
       width: 100%;
-      background: linear-gradient(135deg, #fde047 0%, #f472b6 55%, #c084fc 100%);
-      color: #090712;
-      box-shadow: 0 8px 24px rgba(244, 114, 182, 0.34);
+      background: linear-gradient(135deg, #facc15 0%, #fbbf24 55%, #a78bfa 100%);
+      color: #090c16;
+      box-shadow: 0 8px 22px rgba(250, 204, 21, 0.22);
     }
 
-    .btn-festive:disabled {
+    .btn-primary:disabled {
       opacity: 0.6;
     }
 
-    .btn-soft {
-      background: var(--surface-elevated);
+    .btn-secondary {
+      background: var(--surface-2);
       color: var(--text);
-      border: 1px solid rgba(192, 132, 252, 0.3);
+      border: 1px solid var(--border);
       font-size: 0.8rem;
-      padding: 8px 13px;
+      padding: 8px 12px;
     }
 
     .btn-danger {
-      background: rgba(251, 113, 133, 0.2);
+      background: rgba(251, 113, 133, 0.16);
       color: #fecdd3;
-      border: 1px solid rgba(251, 113, 133, 0.5);
-      font-size: 0.78rem;
-      padding: 7px 11px;
+      border: 1px solid rgba(251, 113, 133, 0.42);
+      font-size: 0.76rem;
+      padding: 6px 10px;
     }
 
-    .alert-box {
-      padding: 11px 14px;
-      border-radius: 12px;
-      font-size: 0.85rem;
+    .alert-banner {
+      padding: 10px 13px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      font-weight: 600;
       margin-bottom: 12px;
       display: none;
     }
 
-    .alert-box.error {
+    .alert-banner.error {
       display: block;
-      background: rgba(251, 113, 133, 0.18);
-      border: 1px solid rgba(251, 113, 133, 0.5);
+      background: rgba(251, 113, 133, 0.15);
+      border: 1px solid rgba(251, 113, 133, 0.45);
       color: #ffe4e6;
     }
 
-    .alert-box.success {
+    .alert-banner.success {
       display: block;
-      background: rgba(52, 211, 153, 0.18);
-      border: 1px solid rgba(52, 211, 153, 0.5);
+      background: rgba(52, 211, 153, 0.15);
+      border: 1px solid rgba(52, 211, 153, 0.45);
       color: #d1fae5;
     }
 
-    .reviews-top-bar {
+    .feed-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -477,62 +415,62 @@
       gap: 8px;
     }
 
-    .filter-row {
+    .filter-pills {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
       margin-bottom: 14px;
     }
 
-    .filter-btn {
+    .filter-pill {
       background: var(--surface);
-      border: 1px solid rgba(192, 132, 252, 0.25);
+      border: 1px solid var(--border);
       color: var(--muted);
       border-radius: 999px;
-      padding: 6px 13px;
-      font-size: 0.78rem;
-      font-weight: 800;
+      padding: 6px 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    .filter-btn.active {
-      background: linear-gradient(135deg, rgba(250, 204, 21, 0.24), rgba(244, 114, 182, 0.24));
-      border-color: var(--gold);
-      color: #fffdf9;
+    .filter-pill.active {
+      background: var(--gold-soft);
+      border-color: var(--border-accent);
+      color: var(--gold);
     }
 
-    .review-card {
-      background: linear-gradient(155deg, rgba(27, 20, 50, 0.94) 0%, rgba(15, 11, 29, 0.96) 100%);
-      border: 1px solid rgba(250, 204, 21, 0.24);
-      border-left: 4px solid var(--gold);
+    .feedback-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
       border-radius: var(--radius);
       padding: 16px;
       margin-bottom: 12px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
     }
 
-    .review-header {
+    .feedback-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
     }
 
-    .buyer-wrap {
+    .customer-row {
       display: flex;
       align-items: center;
       gap: 10px;
     }
 
-    .buyer-badge-avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, rgba(250, 204, 21, 0.3), rgba(244, 114, 182, 0.3));
-      border: 1px solid rgba(250, 204, 21, 0.5);
-      color: #fde047;
-      font-weight: 900;
-      font-size: 0.98rem;
+    .avatar-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(167, 139, 250, 0.16);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      color: #ddd6fe;
+      font-weight: 800;
+      font-size: 0.94rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -540,64 +478,65 @@
       text-transform: uppercase;
     }
 
-    .buyer-title {
+    .customer-name {
       font-weight: 800;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
+      color: var(--text);
     }
 
-    .robux-chip {
+    .robux-tag {
       display: inline-block;
       margin-top: 3px;
-      font-size: 0.74rem;
-      font-weight: 800;
-      padding: 2px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.32);
       color: #7dd3fc;
     }
 
-    .rating-side {
+    .rating-box {
       text-align: right;
     }
 
-    .stars-line {
+    .stars-display {
       color: var(--gold);
-      font-size: 1.06rem;
+      font-size: 1.02rem;
       letter-spacing: 1px;
       white-space: nowrap;
     }
 
-    .quote-tag {
+    .rating-caption {
       display: block;
       margin-top: 2px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      color: #f9a8d4;
+      color: #cbd5e1;
     }
 
-    .review-body-text {
+    .feedback-comment {
       margin: 11px 0 8px 0;
       font-size: 0.92rem;
-      color: #f5f3ff;
+      color: #f1f5f9;
       white-space: pre-wrap;
       word-break: break-word;
     }
 
-    .proof-box {
+    .proof-wrap {
       margin-top: 8px;
     }
 
-    .proof-box img {
-      max-width: 155px;
-      max-height: 155px;
-      border-radius: 12px;
-      border: 1.5px solid rgba(250, 204, 21, 0.45);
+    .proof-wrap img {
+      max-width: 150px;
+      max-height: 150px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
       cursor: zoom-in;
       display: block;
     }
 
-    .review-meta-foot {
+    .feedback-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -605,28 +544,28 @@
       gap: 8px;
       margin-top: 11px;
       padding-top: 9px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.74rem;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
 
-    .empty-card {
+    .empty-state {
       text-align: center;
-      padding: 36px 16px;
+      padding: 34px 16px;
       background: var(--surface);
-      border: 1.5px dashed rgba(244, 114, 182, 0.38);
+      border: 1px dashed var(--border);
       border-radius: var(--radius);
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
-    .admin-box {
+    .admin-section {
       display: none;
       margin-top: 24px;
     }
 
-    .admin-box.visible-to-owner {
+    .admin-section.visible-to-owner {
       display: block;
     }
 
@@ -634,14 +573,14 @@
       display: none;
       margin-top: 14px;
       padding-top: 14px;
-      border-top: 1px solid rgba(192, 132, 252, 0.25);
+      border-top: 1px solid var(--border);
     }
 
     .admin-drawer.open {
       display: block;
     }
 
-    .admin-btn-group {
+    .admin-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
@@ -651,7 +590,7 @@
     .lightbox {
       position: fixed;
       inset: 0;
-      background: rgba(6, 4, 14, 0.94);
+      background: rgba(5, 7, 15, 0.94);
       display: none;
       align-items: center;
       justify-content: center;
@@ -667,135 +606,127 @@
       max-width: 100%;
       max-height: 88vh;
       border-radius: 14px;
-      border: 1.5px solid var(--gold);
+      border: 1px solid var(--border-accent);
     }
   </style>
 </head>
 <body>
-  <div class="festive-sparkles" aria-hidden="true">
-    <span class="sparkle s1"></span>
-    <span class="sparkle s2"></span>
-    <span class="sparkle s3"></span>
-    <span class="sparkle s4"></span>
-    <span class="sparkle s5"></span>
-    <span class="sparkle s6"></span>
-  </div>
-
-  <div class="festive-garland"></div>
+  <div class="top-accent-line"></div>
 
   <div class="container">
-    <header class="festive-hero">
+    <header class="hero-card">
       <div class="hero-top">
-        <div class="brand-box">
-          <div class="festive-emblem" onclick="handleSecretTap()" title="SyahStore">&#9733;</div>
+        <div class="brand-group">
+          <div class="brand-mark" onclick="handleSecretTap()" title="SyahStore">&#9733;</div>
           <div>
-            <h1 class="hero-title">Feedback Customer <span>SyahStore</span></h1>
-            <div class="ribbon-tags">
-              <span class="festive-tag">&#10003; Top-Up Robux</span>
-              <span class="festive-tag pink" id="dayBadge">Hari</span>
-              <span class="festive-tag mint">&#9889; Pantas &amp; Dipercayai</span>
-            </div>
+            <h1 class="hero-title">Feedback Customer <span class="store-highlight">SyahStore</span></h1>
+            <p class="hero-sub">Rekod feedback sebenar pelanggan top-up Robux SyahStore.</p>
           </div>
         </div>
-        <div class="clock-chip">
-          <span id="cloudDot" class="status-bulb"></span>
+        <div class="clock-pill">
+          <span id="cloudDot" class="status-dot"></span>
           <span id="mytClock">Memuatkan waktu MYT...</span>
         </div>
       </div>
-      <p class="hero-caption">Papan ulasan meriah khas untuk pelanggan SyahStore! Kongsi pengalaman top-up Robux anda dan bantu pembeli lain.</p>
+
+      <div class="trust-strip">
+        <span class="trust-badge gold">&#10003; Top-Up Robux</span>
+        <span class="trust-badge emerald">&#9889; Pantas &amp; Dipercayai</span>
+        <span class="trust-badge">&#128204; Waktu MYT Disahkan</span>
+      </div>
     </header>
 
-    <section class="stats-row" aria-label="Statistik Meriah">
-      <div class="stat-panel">
-        <div class="stat-big" id="statAvg">0.0</div>
-        <div class="stat-sub">Purata Rating</div>
+    <section class="stats-grid" aria-label="Ringkasan Feedback">
+      <div class="stat-card">
+        <div class="stat-value" id="statAvg">0.0</div>
+        <div class="stat-label">Purata Rating</div>
       </div>
-      <div class="stat-panel">
-        <div class="stat-big" id="statTotal">0</div>
-        <div class="stat-sub">Jumlah Ulasan</div>
+      <div class="stat-card">
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-label">Jumlah Feedback</div>
       </div>
-      <div class="stat-panel">
-        <div class="stat-big" id="statRobux">0</div>
-        <div class="stat-sub">Jumlah Robux</div>
+      <div class="stat-card">
+        <div class="stat-value" id="statRobux">0</div>
+        <div class="stat-label">Jumlah Robux</div>
       </div>
     </section>
 
-    <section class="festive-card">
-      <h2 class="festive-heading">Tulis Ulasan Anda</h2>
-      <div id="formAlert" class="alert-box"></div>
+    <section class="panel-card">
+      <h2 class="section-title">Tulis Feedback Anda</h2>
+      <div id="formAlert" class="alert-banner"></div>
 
       <form id="reviewForm" onsubmit="submitReviewForm(event); return false;" novalidate>
-        <div class="form-field">
+        <div class="field-group">
           <label for="customerNameInput">Nama *</label>
           <input type="text" id="customerNameInput" placeholder="Contoh: Ali" maxlength="32" />
         </div>
 
-        <div class="form-field">
+        <div class="field-group">
           <label for="robuxInput">Jumlah Robux Dibeli *</label>
           <input type="number" id="robuxInput" placeholder="Contoh: 400" min="1" step="1" inputmode="numeric" />
         </div>
 
-        <div class="form-field">
+        <div class="field-group">
           <label>Penilaian Servis *</label>
-          <div class="star-buttons" id="starPicker">
-            <button type="button" class="star-choice active" onclick="setRating(1)">&#9733;</button>
-            <button type="button" class="star-choice active" onclick="setRating(2)">&#9733;</button>
-            <button type="button" class="star-choice active" onclick="setRating(3)">&#9733;</button>
-            <button type="button" class="star-choice active" onclick="setRating(4)">&#9733;</button>
-            <button type="button" class="star-choice active" onclick="setRating(5)">&#9733;</button>
+          <div class="rating-row" id="starPicker">
+            <button type="button" class="star-btn active" onclick="setRating(1)">&#9733;</button>
+            <button type="button" class="star-btn active" onclick="setRating(2)">&#9733;</button>
+            <button type="button" class="star-btn active" onclick="setRating(3)">&#9733;</button>
+            <button type="button" class="star-btn active" onclick="setRating(4)">&#9733;</button>
+            <button type="button" class="star-btn active" onclick="setRating(5)">&#9733;</button>
           </div>
-          <div class="star-quote-card" id="starQuoteBanner">5 Bintang — Terbaik / Sangat berpuas hati!</div>
+          <div class="rating-note" id="starQuoteBanner">5 Bintang — Terbaik / Sangat berpuas hati!</div>
         </div>
 
-        <div class="form-field">
-          <label for="commentInput">Ulasan / Komen</label>
-          <textarea id="commentInput" placeholder="Kongsi pengalaman pembelian anda..." maxlength="500"></textarea>
+        <div class="field-group">
+          <label for="commentInput">Feedback / Komen</label>
+          <textarea id="commentInput" placeholder="Kongsi feedback pembelian anda..." maxlength="500"></textarea>
         </div>
 
-        <div class="form-field">
+        <div class="field-group">
           <label for="proofInput">Gambar Bukti Pembelian (Pilihan)</label>
-          <div class="upload-box">
+          <div class="upload-zone">
             <input type="file" id="proofInput" accept="image/*" onchange="handleProofFile(this)" />
-            <div class="preview-row" id="previewBox">
+            <div class="preview-box" id="previewBox">
               <img id="previewImg" alt="Pratonton bukti" />
               <div>
-                <div id="previewMeta" style="font-size:0.8rem;color:#e9d5ff;"></div>
-                <button type="button" class="btn btn-soft" onclick="clearProof()" style="margin-top:6px;">Buang Gambar</button>
+                <div id="previewMeta" style="font-size:0.78rem;color:#cbd5e1;"></div>
+                <button type="button" class="btn btn-secondary" onclick="clearProof()" style="margin-top:6px;">Buang Gambar</button>
               </div>
             </div>
           </div>
         </div>
 
-        <button type="submit" class="btn btn-festive" id="submitBtn">Hantar Ulasan Sekarang</button>
+        <button type="submit" class="btn btn-primary" id="submitBtn">Hantar Feedback Sekarang</button>
       </form>
     </section>
 
     <section>
-      <div class="reviews-top-bar">
-        <h2 class="festive-heading" style="margin:0;">Ulasan Pelanggan</h2>
-        <button type="button" class="btn btn-soft" onclick="fetchCloudReviews()">Muat Semula</button>
+      <div class="feed-header">
+        <h2 class="section-title" style="margin:0;">Feedback Pelanggan</h2>
+        <button type="button" class="btn btn-secondary" onclick="fetchCloudReviews()">Muat Semula</button>
       </div>
 
-      <div class="filter-row" id="filterBar">
-        <button type="button" class="filter-btn active" data-filter="0" onclick="setFilter(0)">Semua</button>
-        <button type="button" class="filter-btn" data-filter="5" onclick="setFilter(5)">5 &#9733;</button>
-        <button type="button" class="filter-btn" data-filter="4" onclick="setFilter(4)">4 &#9733;</button>
-        <button type="button" class="filter-btn" data-filter="3" onclick="setFilter(3)">3 &#9733;</button>
-        <button type="button" class="filter-btn" data-filter="2" onclick="setFilter(2)">2 &#9733;</button>
-        <button type="button" class="filter-btn" data-filter="1" onclick="setFilter(1)">1 &#9733;</button>
+      <div class="filter-pills" id="filterBar">
+        <button type="button" class="filter-pill active" data-filter="0" onclick="setFilter(0)">Semua</button>
+        <button type="button" class="filter-pill" data-filter="5" onclick="setFilter(5)">5 &#9733;</button>
+        <button type="button" class="filter-pill" data-filter="4" onclick="setFilter(4)">4 &#9733;</button>
+        <button type="button" class="filter-pill" data-filter="3" onclick="setFilter(3)">3 &#9733;</button>
+        <button type="button" class="filter-pill" data-filter="2" onclick="setFilter(2)">2 &#9733;</button>
+        <button type="button" class="filter-pill" data-filter="1" onclick="setFilter(1)">1 &#9733;</button>
       </div>
 
       <div id="reviewsList"></div>
     </section>
 
-    <section class="festive-card admin-box" id="adminBox">
+    <section class="panel-card admin-section" id="adminBox">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
         <div>
-          <strong style="font-size:0.94rem;">Mod Pemilik SyahStore</strong>
-          <div id="adminSubtitle" style="font-size:0.77rem;color:var(--muted);">Terkunci &bull; Khas untuk pentadbir kedai</div>
+          <strong style="font-size:0.92rem;">Mod Pemilik SyahStore</strong>
+          <div id="adminSubtitle" style="font-size:0.76rem;color:var(--muted);">Terkunci &bull; Khas untuk pentadbir kedai</div>
         </div>
         <div style="display:flex;gap:6px;">
-          <button type="button" class="btn btn-soft" id="toggleAdminBtn" onclick="toggleAdminPanel()">Buka Admin</button>
+          <button type="button" class="btn btn-secondary" id="toggleAdminBtn" onclick="toggleAdminPanel()">Buka Admin</button>
           <button type="button" class="btn btn-danger" id="lockAdminBtn" onclick="lockAdmin()" style="display:none;">Tutup &amp; Kunci Admin</button>
         </div>
       </div>
@@ -803,24 +734,24 @@
       <div id="pinBox" style="display:none;margin-top:12px;">
         <div style="display:flex;gap:8px;">
           <input type="password" id="pinInput" placeholder="Masukkan PIN Pemilik" inputmode="numeric" />
-          <button type="button" class="btn btn-festive" onclick="unlockAdmin()" style="width:auto;">Sahkan</button>
-          <button type="button" class="btn btn-soft" onclick="cancelPinBox()">Batal</button>
+          <button type="button" class="btn btn-primary" onclick="unlockAdmin()" style="width:auto;">Sahkan</button>
+          <button type="button" class="btn btn-secondary" onclick="cancelPinBox()">Batal</button>
         </div>
       </div>
 
       <div id="adminBody" class="admin-drawer">
-        <div class="form-field">
+        <div class="field-group">
           <label for="dbUrlInput">URL Firebase Realtime Database</label>
           <input type="url" id="dbUrlInput" />
         </div>
-        <div class="admin-btn-group">
-          <button type="button" class="btn btn-soft" onclick="saveDbAndSync()">Simpan URL &amp; Tarik Data</button>
-          <button type="button" class="btn btn-soft" onclick="exportBackupJson()">Muat Turun Sandaran (.json)</button>
-          <button type="button" class="btn btn-soft" onclick="triggerImportJson()">Upload / Pulih Sandaran (.json)</button>
-          <button type="button" class="btn btn-soft" onclick="restoreLocalToCloud()">Muat Naik Semula Cache ke Awan</button>
+        <div class="admin-actions">
+          <button type="button" class="btn btn-secondary" onclick="saveDbAndSync()">Simpan URL &amp; Tarik Data</button>
+          <button type="button" class="btn btn-secondary" onclick="exportBackupJson()">Muat Turun Sandaran (.json)</button>
+          <button type="button" class="btn btn-secondary" onclick="triggerImportJson()">Upload / Pulih Sandaran (.json)</button>
+          <button type="button" class="btn btn-secondary" onclick="restoreLocalToCloud()">Muat Naik Semula Cache ke Awan</button>
           <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none;" onchange="handleImportJson(this)" />
         </div>
-        <div id="adminStatus" style="margin-top:10px;font-size:0.8rem;color:#fde047;"></div>
+        <div id="adminStatus" style="margin-top:10px;font-size:0.8rem;color:var(--gold);"></div>
       </div>
     </section>
   </div>
@@ -832,7 +763,7 @@
   <script>
     var DEFAULT_DB_URL = "https://memory-customer-default-rtdb.asia-southeast1.firebasedatabase.app";
     var OWNER_PIN = "132343";
-    var STORAGE_KEY = "syahstore_reviews_cache_v7";
+    var STORAGE_KEY = "syahstore_feedback_cache_v9";
     var DB_URL_KEY = "syahstore_firebase_url_v1";
 
     var STAR_QUOTES = {
@@ -903,7 +834,7 @@
       return STAR_QUOTES[r] || STAR_QUOTES[5];
     }
 
-    function getHariMYT(dateObj) {
+    function getHariFromDateMYT(dateObj) {
       try {
         var f = new Intl.DateTimeFormat("en-US", {
           timeZone: "Asia/Kuala_Lumpur",
@@ -919,6 +850,25 @@
         var days = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
         return days[dateObj.getDay()] || "Hari";
       }
+    }
+
+    function ensureDayInTimestamp(tsStr, createdAtVal) {
+      var daysList = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
+      var raw = String(tsStr || "").trim();
+      for (var i = 0; i < daysList.length; i++) {
+        if (raw.indexOf(daysList[i] + ",") === 0) {
+          return raw;
+        }
+      }
+      var targetDate = createdAtVal ? new Date(Number(createdAtVal)) : new Date();
+      if (isNaN(targetDate.getTime())) {
+        targetDate = new Date();
+      }
+      var dayName = getHariFromDateMYT(targetDate);
+      if (raw) {
+        return dayName + ", " + raw;
+      }
+      return formatMYT(targetDate);
     }
 
     function formatMYT(dateObj) {
@@ -965,23 +915,20 @@
     }
 
     function updateClock() {
-      var now = new Date();
       var clockEl = byId("mytClock");
-      if (clockEl) clockEl.textContent = formatMYT(now);
-      var dayEl = byId("dayBadge");
-      if (dayEl) dayEl.textContent = "Hari " + getHariMYT(now);
+      if (clockEl) clockEl.textContent = formatMYT(new Date());
     }
 
     function showAlert(msg, type) {
       var box = byId("formAlert");
       box.textContent = msg;
-      box.className = "alert-box " + type;
+      box.className = "alert-banner " + type;
     }
 
     function clearAlert() {
       var box = byId("formAlert");
       box.textContent = "";
-      box.className = "alert-box";
+      box.className = "alert-banner";
     }
 
     function escapeHtml(str) {
@@ -998,7 +945,7 @@
         document.activeElement.blur();
       }
       selectedRating = Number(val) || 5;
-      var btns = byId("starPicker").querySelectorAll(".star-choice");
+      var btns = byId("starPicker").querySelectorAll(".star-btn");
       for (var i = 0; i < btns.length; i++) {
         if (i < selectedRating) {
           btns[i].classList.add("active");
@@ -1012,7 +959,7 @@
 
     function setFilter(val) {
       activeFilter = Number(val) || 0;
-      var chips = byId("filterBar").querySelectorAll(".filter-btn");
+      var chips = byId("filterBar").querySelectorAll(".filter-pill");
       for (var i = 0; i < chips.length; i++) {
         var f = Number(chips[i].getAttribute("data-filter"));
         if (f === activeFilter) {
@@ -1104,9 +1051,9 @@
       var listEl = byId("reviewsList");
       if (filtered.length === 0) {
         var msgEmpty = total === 0
-          ? "Belum ada ulasan lagi. Jadilah pelanggan pertama berkongsi pengalaman anda di SyahStore!"
-          : "Tiada ulasan untuk penapis bintang yang dipilih.";
-        listEl.innerHTML = '<div class="empty-card">' + msgEmpty + "</div>";
+          ? "Belum ada feedback lagi. Jadilah pelanggan pertama berkongsi feedback anda di SyahStore!"
+          : "Tiada feedback untuk penapis bintang yang dipilih.";
+        listEl.innerHTML = '<div class="empty-state">' + msgEmpty + "</div>";
         return;
       }
 
@@ -1122,34 +1069,35 @@
         var initial = escapeHtml(rawBuyerName.charAt(0));
         var quoteText = escapeHtml(item.ratingQuote || getStarQuote(starsCount));
         var commentHtml = item.comment
-          ? '<p class="review-body-text">' + escapeHtml(item.comment) + "</p>"
-          : '<p class="review-body-text" style="color:var(--muted);font-style:italic;">Tiada ulasan bertulis disertakan.</p>';
+          ? '<p class="feedback-comment">' + escapeHtml(item.comment) + "</p>"
+          : '<p class="feedback-comment" style="color:var(--muted);font-style:italic;">Tiada feedback bertulis disertakan.</p>';
         var proofHtml = item.proof
-          ? '<div class="proof-box"><img src="' + escapeHtml(item.proof) + '" alt="Bukti" onclick="openLightbox(this.src)" /></div>'
+          ? '<div class="proof-wrap"><img src="' + escapeHtml(item.proof) + '" alt="Bukti" onclick="openLightbox(this.src)" /></div>'
           : "";
+        var fullTimeWithDay = ensureDayInTimestamp(item.timestampMYT, item.createdAt);
         var delHtml = adminUnlocked
-          ? '<button type="button" class="btn btn-danger" onclick="deleteReview(\'' + escapeHtml(item.id) + '\')">Padam Ulasan</button>'
+          ? '<button type="button" class="btn btn-danger" onclick="deleteReview(\'' + escapeHtml(item.id) + '\')">Padam Feedback</button>'
           : "";
 
         html +=
-          '<article class="review-card">' +
-            '<div class="review-header">' +
-              '<div class="buyer-wrap">' +
-                '<div class="buyer-badge-avatar">' + initial + "</div>" +
+          '<article class="feedback-card">' +
+            '<div class="feedback-top">' +
+              '<div class="customer-row">' +
+                '<div class="avatar-box">' + initial + "</div>" +
                 '<div>' +
-                  '<div class="buyer-title">' + escapeHtml(rawBuyerName) + "</div>" +
-                  '<span class="robux-chip">' + (Number(item.robux) || 0).toLocaleString("en-US") + " Robux</span>" +
+                  '<div class="customer-name">' + escapeHtml(rawBuyerName) + "</div>" +
+                  '<span class="robux-tag">' + (Number(item.robux) || 0).toLocaleString("en-US") + " Robux</span>" +
                 "</div>" +
               "</div>" +
-              '<div class="rating-side">' +
-                '<div class="stars-line">' + starsHtml + "</div>" +
-                '<span class="quote-tag">' + quoteText + "</span>" +
+              '<div class="rating-box">' +
+                '<div class="stars-display">' + starsHtml + "</div>" +
+                '<span class="rating-caption">' + quoteText + "</span>" +
               "</div>" +
             "</div>" +
             commentHtml +
             proofHtml +
-            '<div class="review-meta-foot">' +
-              "<span>" + escapeHtml(item.timestampMYT || "") + "</span>" +
+            '<div class="feedback-footer">' +
+              "<span>" + escapeHtml(fullTimeWithDay) + "</span>" +
               delHtml +
             "</div>" +
           "</article>";
@@ -1185,7 +1133,7 @@
           saveLocalCache();
           renderAll();
           if (adminUnlocked) {
-            byId("adminStatus").textContent = "Database awan disegerakkan (" + reviews.length + " ulasan).";
+            byId("adminStatus").textContent = "Database awan disegerakkan (" + reviews.length + " feedback).";
           }
         })
         .catch(function (err) {
@@ -1249,14 +1197,14 @@
           byId("reviewForm").reset();
           setRating(5);
           clearProof();
-          showAlert("Terima kasih! Ulasan anda berjaya dihantar.", "success");
+          showAlert("Terima kasih! Feedback anda berjaya dihantar.", "success");
         })
         .catch(function () {
           showAlert("Gagal menghantar ke database awan. Sila semak sambungan atau Rules Firebase.", "error");
         })
         .finally(function () {
           btn.disabled = false;
-          btn.textContent = "Hantar Ulasan Sekarang";
+          btn.textContent = "Hantar Feedback Sekarang";
         });
     }
 
@@ -1268,7 +1216,7 @@
           reviews = reviews.filter(function (r) { return r.id !== id; });
           saveLocalCache();
           renderAll();
-          byId("adminStatus").textContent = "Ulasan berjaya dipadam.";
+          byId("adminStatus").textContent = "Feedback berjaya dipadam.";
         })
         .catch(function (err) {
           byId("adminStatus").textContent = "Gagal memadam: " + err.message;
@@ -1342,9 +1290,9 @@
       var blob = new Blob([JSON.stringify(reviews, null, 2)], { type: "application/json" });
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "syahstore_reviews_backup_" + Date.now() + ".json";
+      a.download = "syahstore_feedback_backup_" + Date.now() + ".json";
       a.click();
-      byId("adminStatus").textContent = "Fail sandaran .json berjaya dimuat turun (" + reviews.length + " ulasan).";
+      byId("adminStatus").textContent = "Fail sandaran .json berjaya dimuat turun (" + reviews.length + " feedback).";
     }
 
     function triggerImportJson() {
@@ -1371,11 +1319,11 @@
       }
 
       if (validItems.length === 0) {
-        byId("adminStatus").textContent = "Tiada data ulasan sah ditemui untuk dimuat naik.";
+        byId("adminStatus").textContent = "Tiada data feedback sah ditemui untuk dimuat naik.";
         return;
       }
 
-      byId("adminStatus").textContent = "Sedang memuat naik " + validItems.length + " ulasan ke awan...";
+      byId("adminStatus").textContent = "Sedang memuat naik " + validItems.length + " feedback ke awan...";
 
       var chain = Promise.resolve();
       validItems.forEach(function (payload) {
@@ -1391,7 +1339,7 @@
       chain
         .then(function () {
           fetchCloudReviews();
-          byId("adminStatus").textContent = statusMessage + " (" + validItems.length + " ulasan).";
+          byId("adminStatus").textContent = statusMessage + " (" + validItems.length + " feedback).";
         })
         .catch(function (err) {
           byId("adminStatus").textContent = "Ralat muat naik semula ke awan: " + err.message;
@@ -1419,10 +1367,10 @@
     function restoreLocalToCloud() {
       loadLocalCache();
       if (!reviews || reviews.length === 0) {
-        byId("adminStatus").textContent = "Tiada ulasan dalam cache peranti untuk dimuat naik semula.";
+        byId("adminStatus").textContent = "Tiada feedback dalam cache peranti untuk dimuat naik semula.";
         return;
       }
-      uploadItemsToCloud(reviews, "Ulasan dari cache peranti berjaya dimuat naik semula ke awan");
+      uploadItemsToCloud(reviews, "Feedback dari cache peranti berjaya dimuat naik semula ke awan");
     }
 
     byId("dbUrlInput").value = getDbUrl();
