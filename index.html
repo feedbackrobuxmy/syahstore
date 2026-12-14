@@ -543,13 +543,6 @@
     .buyer-title {
       font-weight: 800;
       font-size: 0.98rem;
-      letter-spacing: 0.4px;
-    }
-
-    .censored-stars {
-      color: #fde047;
-      letter-spacing: 2px;
-      font-weight: 900;
     }
 
     .robux-chip {
@@ -616,12 +609,6 @@
       font-size: 0.75rem;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
-    }
-
-    .admin-card-actions {
-      display: inline-flex;
-      gap: 6px;
-      align-items: center;
     }
 
     .empty-card {
@@ -705,8 +692,8 @@
             <h1 class="hero-title">Feedback Customer <span>SyahStore</span></h1>
             <div class="ribbon-tags">
               <span class="festive-tag">&#10003; Top-Up Robux</span>
-              <span class="festive-tag pink">&#9733; Nama Tersensor &#9733;</span>
-              <span class="festive-tag mint">&#9889; Meriah &amp; Pantas</span>
+              <span class="festive-tag pink" id="dayBadge">Hari</span>
+              <span class="festive-tag mint">&#9889; Pantas &amp; Dipercayai</span>
             </div>
           </div>
         </div>
@@ -845,7 +832,7 @@
   <script>
     var DEFAULT_DB_URL = "https://memory-customer-default-rtdb.asia-southeast1.firebasedatabase.app";
     var OWNER_PIN = "132343";
-    var STORAGE_KEY = "syahstore_reviews_cache_v4";
+    var STORAGE_KEY = "syahstore_reviews_cache_v6";
     var DB_URL_KEY = "syahstore_firebase_url_v1";
 
     var STAR_QUOTES = {
@@ -861,7 +848,6 @@
     var activeFilter = 0;
     var compressedProofDataUrl = "";
     var adminUnlocked = false;
-    var revealedNames = {};
     var secretTapCount = 0;
     var secretTapTimer = null;
 
@@ -917,28 +903,29 @@
       return STAR_QUOTES[r] || STAR_QUOTES[5];
     }
 
-    function censorNameWithStars(rawName) {
-      var clean = String(rawName || "").trim();
-      if (!clean) return 'P<span class="censored-stars">★★★★</span>';
-      var firstChar = clean.charAt(0);
-      var starCount = Math.max(3, Math.min(6, clean.length - 1));
-      var stars = "";
-      for (var i = 0; i < starCount; i++) {
-        stars += "★";
+    function getHariMYT(dateObj) {
+      try {
+        var f = new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Kuala_Lumpur",
+          weekday: "short"
+        });
+        var wd = f.format(dateObj);
+        var dayMap = {
+          Sun: "Ahad", Mon: "Isnin", Tue: "Selasa", Wed: "Rabu",
+          Thu: "Khamis", Fri: "Jumaat", Sat: "Sabtu"
+        };
+        return dayMap[wd] || wd;
+      } catch (e) {
+        var days = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
+        return days[dateObj.getDay()] || "Hari";
       }
-      return escapeHtml(firstChar) + '<span class="censored-stars">' + stars + "</span>";
-    }
-
-    function toggleRevealName(id) {
-      if (!adminUnlocked) return;
-      revealedNames[id] = !revealedNames[id];
-      renderAll();
     }
 
     function formatMYT(dateObj) {
       try {
         var formatter = new Intl.DateTimeFormat("en-US", {
           timeZone: "Asia/Kuala_Lumpur",
+          weekday: "short",
           day: "2-digit",
           month: "short",
           year: "numeric",
@@ -952,14 +939,20 @@
         for (var i = 0; i < parts.length; i++) {
           map[parts[i].type] = parts[i].value;
         }
+        var dayMap = {
+          Sun: "Ahad", Mon: "Isnin", Tue: "Selasa", Wed: "Rabu",
+          Thu: "Khamis", Fri: "Jumaat", Sat: "Sabtu"
+        };
         var monthMap = {
           Jan: "Jan", Feb: "Feb", Mar: "Mac", Apr: "Apr",
           May: "Mei", Jun: "Jun", Jul: "Jul", Aug: "Ogos",
           Sep: "Sep", Oct: "Okt", Nov: "Nov", Dec: "Dis"
         };
+        var hari = dayMap[map.weekday] || map.weekday;
         var bulan = monthMap[map.month] || map.month;
         var ampm = (map.dayPeriod || "").toUpperCase();
-        return map.day + " " + bulan + " " + map.year + ", " + map.hour + ":" + map.minute + ":" + map.second + " " + ampm + " MYT";
+        var prefixHari = hari ? hari + ", " : "";
+        return prefixHari + map.day + " " + bulan + " " + map.year + ", " + map.hour + ":" + map.minute + ":" + map.second + " " + ampm + " MYT";
       } catch (e) {
         var h = dateObj.getHours();
         var ampmFallback = h >= 12 ? "PM" : "AM";
@@ -972,8 +965,11 @@
     }
 
     function updateClock() {
+      var now = new Date();
       var clockEl = byId("mytClock");
-      if (clockEl) clockEl.textContent = formatMYT(new Date());
+      if (clockEl) clockEl.textContent = formatMYT(now);
+      var dayEl = byId("dayBadge");
+      if (dayEl) dayEl.textContent = "Hari " + getHariMYT(now);
     }
 
     function showAlert(msg, type) {
@@ -1124,10 +1120,6 @@
         }
         var rawBuyerName = String(item.username || "Pelanggan");
         var initial = escapeHtml(rawBuyerName.charAt(0));
-        var showFullName = adminUnlocked && !!revealedNames[item.id];
-        var displayBuyerName = showFullName
-          ? escapeHtml(rawBuyerName)
-          : censorNameWithStars(rawBuyerName);
         var quoteText = escapeHtml(item.ratingQuote || getStarQuote(starsCount));
         var commentHtml = item.comment
           ? '<p class="review-body-text">' + escapeHtml(item.comment) + "</p>"
@@ -1135,16 +1127,9 @@
         var proofHtml = item.proof
           ? '<div class="proof-box"><img src="' + escapeHtml(item.proof) + '" alt="Bukti" onclick="openLightbox(this.src)" /></div>'
           : "";
-
-        var adminActionsHtml = "";
-        if (adminUnlocked) {
-          var revealLabel = showFullName ? "Sensor Nama" : "Lihat Nama";
-          adminActionsHtml =
-            '<div class="admin-card-actions">' +
-              '<button type="button" class="btn btn-soft" onclick="toggleRevealName(\'' + escapeHtml(item.id) + '\')">' + revealLabel + "</button>" +
-              '<button type="button" class="btn btn-danger" onclick="deleteReview(\'' + escapeHtml(item.id) + '\')">Padam Ulasan</button>' +
-            "</div>";
-        }
+        var delHtml = adminUnlocked
+          ? '<button type="button" class="btn btn-danger" onclick="deleteReview(\'' + escapeHtml(item.id) + '\')">Padam Ulasan</button>'
+          : "";
 
         html +=
           '<article class="review-card">' +
@@ -1152,7 +1137,7 @@
               '<div class="buyer-wrap">' +
                 '<div class="buyer-badge-avatar">' + initial + "</div>" +
                 '<div>' +
-                  '<div class="buyer-title">' + displayBuyerName + "</div>" +
+                  '<div class="buyer-title">' + escapeHtml(rawBuyerName) + "</div>" +
                   '<span class="robux-chip">' + (Number(item.robux) || 0).toLocaleString("en-US") + " Robux</span>" +
                 "</div>" +
               "</div>" +
@@ -1165,7 +1150,7 @@
             proofHtml +
             '<div class="review-meta-foot">' +
               "<span>" + escapeHtml(item.timestampMYT || "") + "</span>" +
-              adminActionsHtml +
+              delHtml +
             "</div>" +
           "</article>";
       }
@@ -1281,7 +1266,6 @@
         .then(function (res) {
           if (!res.ok) throw new Error("HTTP " + res.status);
           reviews = reviews.filter(function (r) { return r.id !== id; });
-          delete revealedNames[id];
           saveLocalCache();
           renderAll();
           byId("adminStatus").textContent = "Ulasan berjaya dipadam.";
@@ -1326,7 +1310,7 @@
         byId("adminBody").classList.add("open");
         byId("toggleAdminBtn").textContent = "Sorok Panel";
         byId("lockAdminBtn").style.display = "inline-flex";
-        byId("adminSubtitle").textContent = "Mod Admin Aktif • Butang lihat nama & padam dipaparkan";
+        byId("adminSubtitle").textContent = "Mod Admin Aktif • Butang padam dipaparkan";
         byId("adminStatus").textContent = "Mod Pemilik aktif.";
         renderAll();
       } else {
@@ -1336,7 +1320,6 @@
 
     function lockAdmin() {
       adminUnlocked = false;
-      revealedNames = {};
       byId("pinInput").value = "";
       byId("pinBox").style.display = "none";
       byId("adminBody").classList.remove("open");
