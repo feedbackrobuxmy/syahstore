@@ -858,7 +858,7 @@
     var OWNER_PIN = "132343";
     var STORAGE_KEY = "syahstore_feedback_cache_v1";
     var DB_URL_KEY = "syahstore_firebase_url_v1";
-    var TOPUP_BUYER_MIN_ROBUX = 1;
+    var TOPUP_BUYER_MIN_PURCHASES = 3;
 
     var STAR_QUOTES = {
       1: "Kurang memuaskan / Perlu penambahbaikan",
@@ -934,6 +934,27 @@
       if (!clean) return "****";
       if (clean.length === 1) return "****";
       return clean.charAt(0) + "****";
+    }
+
+    function normalizeBuyerKey(nameStr) {
+      return String(nameStr || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function buildPurchaseCountMap(list) {
+      var counts = {};
+      for (var i = 0; i < list.length; i++) {
+        var key = normalizeBuyerKey(list[i] && list[i].username);
+        if (key) {
+          counts[key] = (counts[key] || 0) + 1;
+        }
+      }
+      return counts;
+    }
+
+    function isTopUpBuyer(usernameStr, countsMap) {
+      var key = normalizeBuyerKey(usernameStr);
+      if (!key || !countsMap) return false;
+      return (countsMap[key] || 0) > TOPUP_BUYER_MIN_PURCHASES;
     }
 
     function getHariFromDateMYT(dateObj) {
@@ -1198,6 +1219,8 @@
       byId("statTotal").textContent = total.toLocaleString("en-US");
       byId("statRobux").textContent = sumRobux.toLocaleString("en-US");
 
+      var purchaseCounts = buildPurchaseCountMap(reviews);
+
       var filtered = [];
       for (var f = 0; f < reviews.length; f++) {
         var rItem = reviews[f];
@@ -1230,7 +1253,7 @@
         var initial = escapeHtml(rawBuyerName.charAt(0));
         var maskedName = escapeHtml(censorCustomerName(rawBuyerName));
         var robuxCount = Number(item.robux) || 0;
-        var topupBuyerHtml = robuxCount >= TOPUP_BUYER_MIN_ROBUX
+        var topupBuyerHtml = isTopUpBuyer(rawBuyerName, purchaseCounts)
           ? '<span class="topup-buyer-tag">&#9733; Top-Up Buyer</span>'
           : "";
         var verifiedHtml = robuxCount >= 1
@@ -1472,17 +1495,21 @@
       ];
       var lines = [headers.map(escapeCsvCell).join(",")];
       var totalRobux = 0;
+      var purchaseCounts = buildPurchaseCountMap(reviews);
 
       for (var i = 0; i < reviews.length; i++) {
         var item = reviews[i];
         var rbx = Number(item.robux) || 0;
         var rt = Math.min(5, Math.max(1, Number(item.rating) || 5));
         totalRobux += rbx;
+        var badges = [];
+        if (isTopUpBuyer(item.username, purchaseCounts)) badges.push("Top-Up Buyer");
+        if (rbx >= 1) badges.push("Pembelian Disahkan");
         var row = [
           i + 1,
           censorCustomerName(item.username || "Pelanggan"),
           rbx,
-          rbx >= TOPUP_BUYER_MIN_ROBUX ? "Top-Up Buyer / Pembelian Disahkan" : "Biasa",
+          badges.length > 0 ? badges.join(" / ") : "Biasa",
           rt,
           item.ratingQuote || getStarQuote(rt),
           ensureDayInTimestamp(item.timestampMYT, item.createdAt),
