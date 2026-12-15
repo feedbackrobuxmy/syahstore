@@ -479,6 +479,111 @@
       color: #d1fae5;
     }
 
+    .confirm-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 15, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 998;
+    }
+
+    .confirm-modal-backdrop.open {
+      display: flex;
+    }
+
+    .confirm-modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(165deg, #161d34 0%, #0e1324 100%);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.6);
+    }
+
+    .confirm-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.36);
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .confirm-title {
+      margin: 0 0 6px 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .confirm-desc {
+      margin: 0 0 14px 0;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .confirm-summary-box {
+      background: rgba(7, 9, 19, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 16px;
+      font-size: 0.82rem;
+    }
+
+    .confirm-summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.09);
+    }
+
+    .confirm-summary-row:last-child {
+      border-bottom: none;
+    }
+
+    .confirm-summary-key {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .confirm-summary-val {
+      color: var(--text);
+      font-weight: 800;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .confirm-actions .btn-secondary {
+      flex: 1;
+      padding: 11px 14px;
+      font-size: 0.86rem;
+    }
+
+    .confirm-actions .btn-primary {
+      flex: 1.35;
+      padding: 11px 14px;
+      font-size: 0.86rem;
+    }
+
     .feed-header {
       display: flex;
       justify-content: space-between;
@@ -949,6 +1054,32 @@
     </section>
   </div>
 
+  <div class="confirm-modal-backdrop" id="confirmSubmitModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="confirm-modal-card" onclick="event.stopPropagation()">
+      <div class="confirm-badge">&#9888; Pengesahan Terakhir</div>
+      <h3 class="confirm-title" id="confirmModalTitle">Anda pasti nak hantar feedback ini?</h3>
+      <p class="confirm-desc">Pastikan maklumat yang diisi sudah betul sebelum direkodkan ke papan feedback.</p>
+      <div class="confirm-summary-box">
+        <div class="confirm-summary-row">
+          <span class="confirm-summary-key">Nama</span>
+          <span class="confirm-summary-val" id="confirmNameVal">-</span>
+        </div>
+        <div class="confirm-summary-row">
+          <span class="confirm-summary-key">Jumlah Robux</span>
+          <span class="confirm-summary-val" id="confirmRobuxVal">-</span>
+        </div>
+        <div class="confirm-summary-row">
+          <span class="confirm-summary-key">Penilaian</span>
+          <span class="confirm-summary-val" id="confirmRatingVal">-</span>
+        </div>
+      </div>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeSubmitConfirmModal()">Semak Semula</button>
+        <button type="button" class="btn btn-primary" onclick="executeConfirmedReviewSubmit()">Ya, Hantar Sekarang</button>
+      </div>
+    </div>
+  </div>
+
   <div class="lightbox" id="lightbox" onclick="closeLightbox()">
     <img id="lightboxImg" alt="Bukti penuh" />
   </div>
@@ -988,6 +1119,7 @@
     var activeSort = "latest";
     var compressedProofDataUrl = "";
     var isSubmittingReview = false;
+    var pendingReviewPayload = null;
     var adminUnlocked = false;
     var secretTapCount = 0;
     var secretTapTimer = null;
@@ -1816,6 +1948,19 @@
         });
     }
 
+    function openSubmitConfirmModal(payloadObj) {
+      pendingReviewPayload = payloadObj;
+      byId("confirmNameVal").textContent = censorCustomerName(payloadObj.username);
+      byId("confirmRobuxVal").textContent = Number(payloadObj.robux).toLocaleString("en-US") + " Robux";
+      byId("confirmRatingVal").textContent = payloadObj.rating + " / 5 ★ (" + getStarQuote(payloadObj.rating) + ")";
+      byId("confirmSubmitModal").classList.add("open");
+    }
+
+    function closeSubmitConfirmModal() {
+      pendingReviewPayload = null;
+      byId("confirmSubmitModal").classList.remove("open");
+    }
+
     function submitReviewForm(e) {
       if (e) e.preventDefault();
       clearAlert();
@@ -1851,17 +1996,38 @@
       var safeRating = (selectedRating >= 1 && selectedRating <= 5) ? Math.floor(selectedRating) : 5;
       var autoCustomerId = getOrCreateAutoCustomerId();
 
-      var newReview = {
+      var draftReview = {
         customerId: autoCustomerId,
         username: customerName,
         robux: robuxNum,
         rating: safeRating,
         ratingQuote: getStarQuote(safeRating),
         comment: comment,
-        proof: compressedProofDataUrl || "",
+        proof: compressedProofDataUrl || ""
+      };
+
+      openSubmitConfirmModal(draftReview);
+    }
+
+    function executeConfirmedReviewSubmit() {
+      if (!pendingReviewPayload || isSubmittingReview) {
+        closeSubmitConfirmModal();
+        return;
+      }
+
+      var newReview = {
+        customerId: pendingReviewPayload.customerId,
+        username: pendingReviewPayload.username,
+        robux: pendingReviewPayload.robux,
+        rating: pendingReviewPayload.rating,
+        ratingQuote: pendingReviewPayload.ratingQuote,
+        comment: pendingReviewPayload.comment,
+        proof: pendingReviewPayload.proof || "",
         createdAt: Date.now(),
         timestampMYT: formatMYT(new Date())
       };
+
+      closeSubmitConfirmModal();
 
       var btn = byId("submitBtn");
       isSubmittingReview = true;
