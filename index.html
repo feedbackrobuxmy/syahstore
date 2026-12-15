@@ -130,11 +130,33 @@
       border-radius: 50%;
       background: var(--rose);
       display: inline-block;
+      flex-shrink: 0;
     }
 
     .status-dot.online {
       background: var(--emerald);
       box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.38);
+      color: #6ee7b7;
+    }
+
+    .live-badge.offline {
+      background: rgba(251, 113, 133, 0.14);
+      border-color: rgba(251, 113, 133, 0.38);
+      color: #fecdd3;
     }
 
     .trust-strip {
@@ -481,6 +503,13 @@
       padding: 16px;
       margin-bottom: 12px;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.25s ease;
+    }
+
+    .feedback-card.just-added {
+      border-color: rgba(52, 211, 153, 0.65);
+      border-left-color: var(--emerald);
+      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.18), 0 12px 28px rgba(0, 0, 0, 0.35);
     }
 
     .feedback-top {
@@ -708,6 +737,7 @@
         <div class="clock-pill">
           <span id="cloudDot" class="status-dot"></span>
           <span id="mytClock">Memuatkan waktu MYT...</span>
+          <span id="liveBadge" class="live-badge offline">Live</span>
         </div>
       </div>
 
@@ -800,7 +830,7 @@
       </form>
     </section>
 
-    <section>
+    <section id="feedSection">
       <div class="feed-header">
         <h2 class="section-title" style="margin:0;">Feedback Pelanggan</h2>
         <div class="feed-controls">
@@ -883,6 +913,7 @@
       5: "Terbaik / Sangat berpuas hati!"
     };
 
+    var reviewsMap = {};
     var reviews = [];
     var selectedRating = 5;
     var activeFilter = 0;
@@ -891,9 +922,28 @@
     var adminUnlocked = false;
     var secretTapCount = 0;
     var secretTapTimer = null;
+    var realtimeEventSource = null;
+    var reconnectTimer = null;
+    var fallbackPollTimer = null;
+    var highlightedReviewId = "";
+    var highlightClearTimer = null;
 
     function byId(id) {
       return document.getElementById(id);
+    }
+
+    function setConnectionState(isOnline, labelText) {
+      var dot = byId("cloudDot");
+      var badge = byId("liveBadge");
+      if (dot) {
+        if (isOnline) dot.classList.add("online");
+        else dot.classList.remove("online");
+      }
+      if (badge) {
+        badge.textContent = labelText || (isOnline ? "Live" : "Offline");
+        if (isOnline) badge.classList.remove("offline");
+        else badge.classList.add("offline");
+      }
     }
 
     function revealAdminSection() {
@@ -1192,6 +1242,23 @@
       byId("previewBox").style.display = "none";
     }
 
+    function rebuildReviewsFromMap() {
+      var arr = [];
+      var keys = Object.keys(reviewsMap);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var item = reviewsMap[k];
+        if (item && item.username) {
+          item.id = k;
+          arr.push(item);
+        }
+      }
+      arr.sort(function (a, b) {
+        return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
+      });
+      reviews = arr;
+    }
+
     function saveLocalCache() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews)); } catch (e) {}
     }
@@ -1201,9 +1268,155 @@
         var raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           var parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) reviews = parsed;
+          if (Array.isArray(parsed)) {
+            reviewsMap = {};
+            for (var i = 0; i < parsed.length; i++) {
+              var entry = parsed[i];
+              if (entry && entry.username) {
+                var key = entry.id ? String(entry.id) : ("local_" + i + "_" + (entry.createdAt || Date.now()));
+                entry.id = key;
+                reviewsMap[key] = entry;
+              }
+            }
+            rebuildReviewsFromMap();
+          }
         }
       } catch (e) {}
+    }
+
+    function highlightNewCard(reviewId) {
+      if (!reviewId) return;
+      highlightedReviewId = String(reviewId);
+      clearTimeout(highlightClearTimer);
+      highlightClearTimer = setTimeout(function () {
+        highlightedReviewId = "";
+        renderAll();
+      }, 3200);
+    }
+
+    function applyCloudSnapshot(dataObj) {
+      reviewsMap = {};
+      if (dataObj && typeof dataObj === "object") {
+        var keys = Object.keys(dataObj);
+        for (var i = 0; i < keys.length; i++) {
+          var k = keys[i];
+          if (dataObj[k] && dataObj[k].username) {
+            var item = dataObj[k];
+            item.id = k;
+            reviewsMap[k] = item;
+          }
+        }
+      }
+      rebuildReviewsFromMap();
+      saveLocalCache();
+      renderAll();
+      if (adminUnlocked) {
+        byId("adminStatus").textContent = "Realtime aktif (" + reviews.length + " feedback).";
+      }
+    }
+
+    function applyCloudPatch(pathStr, dataVal) {
+      var cleanPath = String(pathStr || "/").replace(/^\/+|\/+$/g, "");
+      if (!cleanPath) {
+        applyCloudSnapshot(dataVal);
+        return;
+      }
+
+      var parts = cleanPath.split("/");
+      var recordId = parts[0];
+
+      if (parts.length === 1) {
+        if (dataVal === null || dataVal === undefined) {
+          delete reviewsMap[recordId];
+        } else if (typeof dataVal === "object" && dataVal.username) {
+          dataVal.id = recordId;
+          reviewsMap[recordId] = dataVal;
+          highlightNewCard(recordId);
+        }
+      } else if (parts.length > 1 && reviewsMap[recordId]) {
+        var fieldKey = parts[1];
+        if (dataVal === null || dataVal === undefined) {
+          delete reviewsMap[recordId][fieldKey];
+        } else {
+          reviewsMap[recordId][fieldKey] = dataVal;
+        }
+      }
+
+      rebuildReviewsFromMap();
+      saveLocalCache();
+      renderAll();
+      if (adminUnlocked) {
+        byId("adminStatus").textContent = "Realtime dikemas kini (" + reviews.length + " feedback).";
+      }
+    }
+
+    function startRealtimeStream() {
+      if (realtimeEventSource) {
+        try { realtimeEventSource.close(); } catch (e) {}
+        realtimeEventSource = null;
+      }
+      clearTimeout(reconnectTimer);
+
+      if (typeof window.EventSource === "undefined") {
+        fetchCloudReviews();
+        return;
+      }
+
+      var streamUrl = getDbUrl() + "/reviews.json";
+      try {
+        var es = new EventSource(streamUrl);
+        realtimeEventSource = es;
+
+        es.onopen = function () {
+          setConnectionState(true, "Live");
+        };
+
+        es.addEventListener("put", function (event) {
+          setConnectionState(true, "Live");
+          try {
+            var msg = JSON.parse(event.data || "{}");
+            if (msg.path === "/") {
+              applyCloudSnapshot(msg.data);
+            } else {
+              applyCloudPatch(msg.path, msg.data);
+            }
+          } catch (err) {}
+        });
+
+        es.addEventListener("patch", function (event) {
+          setConnectionState(true, "Live");
+          try {
+            var msg = JSON.parse(event.data || "{}");
+            var basePath = String(msg.path || "/").replace(/^\/+|\/+$/g, "");
+            if (!basePath && msg.data && typeof msg.data === "object") {
+              var patchKeys = Object.keys(msg.data);
+              for (var i = 0; i < patchKeys.length; i++) {
+                var pk = patchKeys[i];
+                applyCloudPatch(pk, msg.data[pk]);
+              }
+            } else if (basePath) {
+              applyCloudPatch(basePath, msg.data);
+            }
+          } catch (err) {}
+        });
+
+        es.addEventListener("keep-alive", function () {
+          setConnectionState(true, "Live");
+        });
+
+        es.onerror = function () {
+          setConnectionState(false, "Reconnecting");
+          try { es.close(); } catch (e) {}
+          realtimeEventSource = null;
+          clearTimeout(reconnectTimer);
+          reconnectTimer = setTimeout(function () {
+            startRealtimeStream();
+          }, 3000);
+        };
+      } catch (e) {
+        setConnectionState(false, "Offline");
+        fetchCloudReviews();
+      }
     }
 
     function getReviewFingerprint(item) {
@@ -1317,9 +1530,12 @@
         var delHtml = adminUnlocked
           ? '<button type="button" class="btn btn-danger" onclick="deleteReview(\'' + escapeHtml(item.id) + '\')">Padam Feedback</button>'
           : "";
+        var cardClass = (highlightedReviewId && String(item.id) === highlightedReviewId)
+          ? "feedback-card just-added"
+          : "feedback-card";
 
         html +=
-          '<article class="feedback-card">' +
+          '<article class="' + cardClass + '" data-review-id="' + escapeHtml(item.id) + '">' +
             '<div class="feedback-top">' +
               '<div class="customer-row">' +
                 '<div class="avatar-box">' + initial + "</div>" +
@@ -1349,43 +1565,25 @@
       listEl.innerHTML = html;
     }
 
-    function fetchCloudReviews() {
+    function fetchCloudReviews(silent) {
       var url = getDbUrl() + "/reviews.json";
-      fetch(url)
+      fetch(url, { cache: "no-store" })
         .then(function (res) {
           if (!res.ok) throw new Error("HTTP " + res.status);
           return res.json();
         })
         .then(function (data) {
-          byId("cloudDot").classList.add("online");
-          if (!data) {
-            reviews = [];
-          } else {
-            var arr = [];
-            var keys = Object.keys(data);
-            for (var i = 0; i < keys.length; i++) {
-              var k = keys[i];
-              if (data[k] && data[k].username) {
-                var obj = data[k];
-                obj.id = k;
-                arr.push(obj);
-              }
-            }
-            arr.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
-            reviews = arr;
-          }
-          saveLocalCache();
-          renderAll();
-          if (adminUnlocked) {
-            byId("adminStatus").textContent = "Database awan disegerakkan (" + reviews.length + " feedback).";
-          }
+          setConnectionState(true, "Live");
+          applyCloudSnapshot(data);
         })
         .catch(function (err) {
-          byId("cloudDot").classList.remove("online");
-          loadLocalCache();
-          renderAll();
-          if (adminUnlocked) {
-            byId("adminStatus").textContent = "Mod tempatan / ralat awan: " + err.message;
+          if (!silent) {
+            setConnectionState(false, "Offline");
+            loadLocalCache();
+            renderAll();
+            if (adminUnlocked) {
+              byId("adminStatus").textContent = "Mod tempatan / ralat awan: " + err.message;
+            }
           }
         });
     }
@@ -1436,15 +1634,32 @@
           return res.json();
         })
         .then(function (created) {
-          newReview.id = (created && created.name) || String(Date.now());
-          reviews.unshift(newReview);
+          var assignedId = (created && created.name) || String(Date.now());
+          newReview.id = assignedId;
+          reviewsMap[assignedId] = newReview;
+          rebuildReviewsFromMap();
           saveLocalCache();
+
+          if (activeFilter !== 0 && activeFilter !== newReview.rating) {
+            setFilter(0);
+          }
+          if (activeSort !== "latest") {
+            activeSort = "latest";
+            byId("sortSelect").value = "latest";
+          }
+
+          highlightNewCard(assignedId);
           renderAll();
 
           byId("reviewForm").reset();
           setRating(5);
           clearProof();
-          showAlert("Terima kasih! Feedback anda berjaya dihantar.", "success");
+          showAlert("Terima kasih! Feedback anda terus dipaparkan secara realtime.", "success");
+
+          var feedEl = byId("feedSection");
+          if (feedEl && feedEl.scrollIntoView) {
+            feedEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
         })
         .catch(function () {
           showAlert("Gagal menghantar ke database awan. Sila semak sambungan atau Rules Firebase.", "error");
@@ -1460,7 +1675,8 @@
       fetch(getDbUrl() + "/reviews/" + encodeURIComponent(id) + ".json", { method: "DELETE" })
         .then(function (res) {
           if (!res.ok) throw new Error("HTTP " + res.status);
-          reviews = reviews.filter(function (r) { return r.id !== id; });
+          delete reviewsMap[id];
+          rebuildReviewsFromMap();
           saveLocalCache();
           renderAll();
           byId("adminStatus").textContent = "Feedback berjaya dipadam.";
@@ -1531,6 +1747,7 @@
       if (!val) return;
       try { localStorage.setItem(DB_URL_KEY, val); } catch (e) {}
       fetchCloudReviews();
+      startRealtimeStream();
     }
 
     function exportSummaryCsv() {
@@ -1697,6 +1914,15 @@
       uploadItemsToCloud(reviews, "Semakan cache peranti ke awan selesai");
     }
 
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) {
+        fetchCloudReviews(true);
+        if (!realtimeEventSource) {
+          startRealtimeStream();
+        }
+      }
+    });
+
     byId("dbUrlInput").value = getDbUrl();
     setRating(5);
     updateClock();
@@ -1705,6 +1931,12 @@
     loadLocalCache();
     renderAll();
     fetchCloudReviews();
+    startRealtimeStream();
+    fallbackPollTimer = setInterval(function () {
+      if (!realtimeEventSource || realtimeEventSource.readyState !== 1) {
+        fetchCloudReviews(true);
+      }
+    }, 8000);
   </script>
 </body>
 </html>
