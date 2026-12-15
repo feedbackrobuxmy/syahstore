@@ -1479,7 +1479,7 @@
         byId("toggleAdminBtn").textContent = "Sorok Panel";
         byId("lockAdminBtn").style.display = "inline-flex";
         byId("adminSubtitle").textContent = "Mod Admin Aktif • Butang padam dipaparkan";
-        byId("adminStatus").textContent = "Mod Pemilik aktif.";
+        byId("adminStatus").textContent = "Mod Pemilik aktif (Auto ID peranti: " + getOrCreateAutoCustomerId() + ").";
         renderAll();
       } else {
         alert("PIN Pemilik salah.");
