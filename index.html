@@ -203,9 +203,15 @@
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 10px;
       margin-bottom: 16px;
+    }
+
+    @media (max-width: 520px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
 
     .stat-card {
@@ -226,7 +232,8 @@
 
     .stat-card:nth-child(1) .stat-value { color: var(--gold); }
     .stat-card:nth-child(2) .stat-value { color: var(--violet); }
-    .stat-card:nth-child(3) .stat-value { color: var(--cyan); }
+    .stat-card:nth-child(3) .stat-value { color: var(--emerald); }
+    .stat-card:nth-child(4) .stat-value { color: var(--cyan); }
 
     .stat-label {
       font-size: 0.7rem;
@@ -235,6 +242,14 @@
       margin-top: 2px;
       text-transform: uppercase;
       letter-spacing: 0.03em;
+    }
+
+    .stat-sub {
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: #6ee7b7;
+      margin-top: 2px;
+      opacity: 0.9;
     }
 
     .panel-card {
@@ -789,6 +804,11 @@
         <div class="stat-label">Jumlah Feedback</div>
       </div>
       <div class="stat-card">
+        <div class="stat-value" id="statMonth">0</div>
+        <div class="stat-label">Bulan Ini</div>
+        <div class="stat-sub" id="statMonthLabel">-</div>
+      </div>
+      <div class="stat-card">
         <div class="stat-value" id="statRobux">0</div>
         <div class="stat-label">Robux Terjual</div>
       </div>
@@ -1114,6 +1134,39 @@
 
     function isTopUpBuyer(item, countsMap) {
       return getPurchaseCountForItem(item, countsMap) > TOPUP_BUYER_MIN_PURCHASES;
+    }
+
+    function getMYTMonthYearKey(dateObj) {
+      try {
+        var f = new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Kuala_Lumpur",
+          month: "short",
+          year: "numeric"
+        });
+        var parts = f.formatToParts(dateObj);
+        var map = {};
+        for (var i = 0; i < parts.length; i++) {
+          map[parts[i].type] = parts[i].value;
+        }
+        var monthMap = {
+          Jan: "Jan", Feb: "Feb", Mar: "Mac", Apr: "Apr",
+          May: "Mei", Jun: "Jun", Jul: "Jul", Aug: "Ogos",
+          Sep: "Sep", Oct: "Okt", Nov: "Nov", Dec: "Dis"
+        };
+        var mLabel = monthMap[map.month] || map.month;
+        return {
+          key: map.year + "-" + map.month,
+          label: mLabel + " " + map.year
+        };
+      } catch (e) {
+        var mNames = ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogos", "Sep", "Okt", "Nov", "Dis"];
+        var mIdx = dateObj.getMonth();
+        var yr = dateObj.getFullYear();
+        return {
+          key: yr + "-" + mIdx,
+          label: (mNames[mIdx] || "") + " " + yr
+        };
+      }
     }
 
     function getHariFromDateMYT(dateObj) {
@@ -1605,14 +1658,23 @@
       var total = reviews.length;
       var sumStars = 0;
       var sumRobux = 0;
+      var currentMonthInfo = getMYTMonthYearKey(new Date());
+      var thisMonthCount = 0;
+
       for (var i = 0; i < total; i++) {
         sumStars += Number(reviews[i].rating) || 0;
         sumRobux += Number(reviews[i].robux) || 0;
+        var itemDate = new Date(Number(reviews[i].createdAt) || 0);
+        if (!isNaN(itemDate.getTime()) && getMYTMonthYearKey(itemDate).key === currentMonthInfo.key) {
+          thisMonthCount += 1;
+        }
       }
       var avg = total > 0 ? (sumStars / total).toFixed(1) : "0.0";
 
       byId("statAvg").textContent = avg;
       byId("statTotal").textContent = total.toLocaleString("en-US");
+      byId("statMonth").textContent = thisMonthCount.toLocaleString("en-US");
+      byId("statMonthLabel").textContent = currentMonthInfo.label;
       byId("statRobux").textContent = sumRobux.toLocaleString("en-US");
 
       var purchaseCounts = buildPurchaseCountMap(reviews);
