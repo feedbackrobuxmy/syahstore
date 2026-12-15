@@ -255,11 +255,18 @@
       margin-bottom: 6px;
     }
 
+    .field-hint {
+      margin: 6px 0 0 0;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
     input[type="text"],
     input[type="number"],
     input[type="password"],
     input[type="url"],
-    textarea {
+    textarea,
+    select {
       width: 100%;
       background: #090d1a;
       border: 1px solid var(--border);
@@ -272,7 +279,8 @@
     }
 
     input:focus,
-    textarea:focus {
+    textarea:focus,
+    select:focus {
       outline: none;
       border-color: var(--gold);
       box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.14);
@@ -422,6 +430,23 @@
       align-items: center;
       margin-bottom: 10px;
       gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .feed-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sort-select {
+      width: auto;
+      min-width: 158px;
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: 10px;
     }
 
     .filter-pills {
@@ -732,7 +757,8 @@
         <div class="field-group">
           <label for="proofInput">Gambar Bukti Pembelian (Pilihan)</label>
           <div class="upload-zone">
-            <input type="file" id="proofInput" accept="image/*" onchange="handleProofFile(this)" />
+            <input type="file" id="proofInput" accept="image/jpeg,image/png,image/webp,image/*" onchange="handleProofFile(this)" />
+            <p class="field-hint">Format imej disokong (JPG, PNG, WebP). Gambar akan dikompres secara automatik sebelum dihantar.</p>
             <div class="preview-box" id="previewBox">
               <img id="previewImg" alt="Pratonton bukti" />
               <div>
@@ -750,7 +776,14 @@
     <section>
       <div class="feed-header">
         <h2 class="section-title" style="margin:0;">Feedback Pelanggan</h2>
-        <button type="button" class="btn btn-secondary" onclick="fetchCloudReviews()">Muat Semula</button>
+        <div class="feed-controls">
+          <select id="sortSelect" class="sort-select" aria-label="Susun Feedback" onchange="setSort(this.value)">
+            <option value="latest">Susun: Terbaru</option>
+            <option value="highest_rating">Susun: Rating Tertinggi</option>
+            <option value="highest_robux">Susun: Robux Terbanyak</option>
+          </select>
+          <button type="button" class="btn btn-secondary" onclick="fetchCloudReviews()">Muat Semula</button>
+        </div>
       </div>
 
       <div class="filter-pills" id="filterBar">
@@ -809,7 +842,7 @@
   <script>
     var DEFAULT_DB_URL = "https://memory-customer-default-rtdb.asia-southeast1.firebasedatabase.app";
     var OWNER_PIN = "132343";
-    var STORAGE_KEY = "syahstore_feedback_cache_v14";
+    var STORAGE_KEY = "syahstore_feedback_cache_v1";
     var DB_URL_KEY = "syahstore_firebase_url_v1";
 
     var STAR_QUOTES = {
@@ -823,6 +856,7 @@
     var reviews = [];
     var selectedRating = 5;
     var activeFilter = 0;
+    var activeSort = "latest";
     var compressedProofDataUrl = "";
     var adminUnlocked = false;
     var secretTapCount = 0;
@@ -1024,6 +1058,11 @@
       renderAll();
     }
 
+    function setSort(val) {
+      activeSort = val || "latest";
+      renderAll();
+    }
+
     function handleProofFile(input) {
       var file = input.files && input.files[0];
       if (!file) return;
@@ -1078,6 +1117,49 @@
       } catch (e) {}
     }
 
+    function getReviewFingerprint(item) {
+      return [
+        String(item.username || "").trim().toLowerCase(),
+        Number(item.robux) || 0,
+        Number(item.rating) || 5,
+        Number(item.createdAt) || 0,
+        String(item.comment || "").trim()
+      ].join("|");
+    }
+
+    function isDuplicateReview(candidate, existingList) {
+      var candId = candidate && candidate.id ? String(candidate.id) : "";
+      var candFp = getReviewFingerprint(candidate);
+      for (var i = 0; i < existingList.length; i++) {
+        var ex = existingList[i];
+        if (candId && ex.id && String(ex.id) === candId) {
+          return true;
+        }
+        if (getReviewFingerprint(ex) === candFp) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function sortReviewsList(arr) {
+      var copy = arr.slice();
+      copy.sort(function (a, b) {
+        if (activeSort === "highest_rating") {
+          var diffRating = (Number(b.rating) || 0) - (Number(a.rating) || 0);
+          if (diffRating !== 0) return diffRating;
+          return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
+        }
+        if (activeSort === "highest_robux") {
+          var diffRobux = (Number(b.robux) || 0) - (Number(a.robux) || 0);
+          if (diffRobux !== 0) return diffRobux;
+          return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
+        }
+        return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
+      });
+      return copy;
+    }
+
     function renderAll() {
       var total = reviews.length;
       var sumStars = 0;
@@ -1100,6 +1182,8 @@
           filtered.push(rItem);
         }
       }
+
+      filtered = sortReviewsList(filtered);
 
       var listEl = byId("reviewsList");
       if (filtered.length === 0) {
@@ -1361,12 +1445,16 @@
     }
 
     function uploadItemsToCloud(listItems, statusMessage) {
-      var validItems = [];
+      var uniqueNewItems = [];
+      var skippedCount = 0;
+      var combinedPool = reviews.slice();
+
       for (var i = 0; i < listItems.length; i++) {
         var item = listItems[i];
         if (item && item.username && item.robux) {
           var rNum = Number(item.rating) || 5;
-          validItems.push({
+          var candidate = {
+            id: item.id ? String(item.id) : "",
             username: String(item.username),
             robux: Number(item.robux) || 1,
             rating: rNum,
@@ -1375,19 +1463,39 @@
             proof: String(item.proof || ""),
             createdAt: Number(item.createdAt) || (Date.now() + i),
             timestampMYT: String(item.timestampMYT || formatMYT(new Date()))
-          });
+          };
+
+          if (isDuplicateReview(candidate, combinedPool)) {
+            skippedCount += 1;
+            continue;
+          }
+
+          var payload = {
+            username: candidate.username,
+            robux: candidate.robux,
+            rating: candidate.rating,
+            ratingQuote: candidate.ratingQuote,
+            comment: candidate.comment,
+            proof: candidate.proof,
+            createdAt: candidate.createdAt,
+            timestampMYT: candidate.timestampMYT
+          };
+          uniqueNewItems.push(payload);
+          combinedPool.push(candidate);
         }
       }
 
-      if (validItems.length === 0) {
-        byId("adminStatus").textContent = "Tiada data feedback sah ditemui untuk dimuat naik.";
+      if (uniqueNewItems.length === 0) {
+        byId("adminStatus").textContent = skippedCount > 0
+          ? "Tiada feedback baharu dimuat naik (" + skippedCount + " pendua dielakkan)."
+          : "Tiada data feedback sah ditemui untuk dimuat naik.";
         return;
       }
 
-      byId("adminStatus").textContent = "Sedang memuat naik " + validItems.length + " feedback ke awan...";
+      byId("adminStatus").textContent = "Sedang memuat naik " + uniqueNewItems.length + " feedback baharu ke awan...";
 
       var chain = Promise.resolve();
-      validItems.forEach(function (payload) {
+      uniqueNewItems.forEach(function (payload) {
         chain = chain.then(function () {
           return fetch(getDbUrl() + "/reviews.json", {
             method: "POST",
@@ -1400,7 +1508,8 @@
       chain
         .then(function () {
           fetchCloudReviews();
-          byId("adminStatus").textContent = statusMessage + " (" + validItems.length + " feedback).";
+          var skipNote = skippedCount > 0 ? ", " + skippedCount + " pendua dielakkan" : "";
+          byId("adminStatus").textContent = statusMessage + " (" + uniqueNewItems.length + " feedback" + skipNote + ").";
         })
         .catch(function (err) {
           byId("adminStatus").textContent = "Ralat muat naik semula ke awan: " + err.message;
@@ -1431,7 +1540,7 @@
         byId("adminStatus").textContent = "Tiada feedback dalam cache peranti untuk dimuat naik semula.";
         return;
       }
-      uploadItemsToCloud(reviews, "Feedback dari cache peranti berjaya dimuat naik semula ke awan");
+      uploadItemsToCloud(reviews, "Semakan cache peranti ke awan selesai");
     }
 
     byId("dbUrlInput").value = getDbUrl();
