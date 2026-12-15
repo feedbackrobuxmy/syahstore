@@ -408,15 +408,6 @@
       cursor: not-allowed;
     }
 
-    .cooldown-note {
-      margin-top: 8px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: #cbd5e1;
-      text-align: center;
-      font-variant-numeric: tabular-nums;
-    }
-
     .btn-secondary {
       background: var(--surface-2);
       color: var(--text);
@@ -815,7 +806,7 @@
 
         <div class="field-group">
           <label for="robuxInput">Jumlah Robux Dibeli *</label>
-          <input type="number" id="robuxInput" placeholder="Contoh: 400" min="1" step="1" inputmode="numeric" />
+          <input type="number" id="robuxInput" placeholder="Contoh: 400" min="1" max="1000000" step="1" inputmode="numeric" />
         </div>
 
         <div class="field-group">
@@ -851,7 +842,6 @@
         </div>
 
         <button type="submit" class="btn btn-primary" id="submitBtn">Hantar Feedback Sekarang</button>
-        <div class="cooldown-note" id="cooldownNote">Anti-spam aktif: cooldown 60 saat selepas setiap penghantaran.</div>
       </form>
     </section>
 
@@ -931,6 +921,16 @@
     var COOLDOWN_KEY = "syahstore_submit_cooldown_until_v1";
     var COOLDOWN_SECONDS = 60;
     var TOPUP_BUYER_MIN_PURCHASES = 2;
+    var MAX_ROBUX_AMOUNT = 1000000;
+    var MAX_NAME_LENGTH = 32;
+    var MAX_COMMENT_LENGTH = 500;
+    var MAX_PROOF_DATA_LENGTH = 450000;
+    var ALLOWED_IMAGE_MIME = {
+      "image/jpeg": true,
+      "image/jpg": true,
+      "image/png": true,
+      "image/webp": true
+    };
 
     var STAR_QUOTES = {
       1: "Kurang memuaskan / Perlu penambahbaikan",
@@ -953,7 +953,6 @@
     var realtimeEventSource = null;
     var reconnectTimer = null;
     var fallbackPollTimer = null;
-    var cooldownIntervalTimer = null;
     var highlightedReviewId = "";
     var highlightClearTimer = null;
 
@@ -961,41 +960,40 @@
       return document.getElementById(id);
     }
 
-    function getCooldownRemainingSeconds() {
+    function isSafeImageDataUrl(val) {
+      var s = String(val || "").trim();
+      if (!s || s.length > MAX_PROOF_DATA_LENGTH) return false;
+      return /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(s);
+    }
+
+    function sanitizeDatabaseBaseUrl(rawUrl) {
+      var trimmed = String(rawUrl || "").trim();
+      try {
+        var parsed = new URL(trimmed);
+        if (parsed.protocol !== "https:") return "";
+        if (!/\.firebaseio\.com$|\.firebasedatabase\.app$/i.test(parsed.hostname)) {
+          return "";
+        }
+        return (parsed.origin + parsed.pathname).replace(/\/+$/, "");
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function isInSilentCooldown() {
       var until = 0;
       try { until = Number(localStorage.getItem(COOLDOWN_KEY) || 0) || 0; } catch (e) {}
-      var diffMs = until - Date.now();
-      return diffMs > 0 ? Math.ceil(diffMs / 1000) : 0;
+      if (until > Date.now() + COOLDOWN_SECONDS * 1000) {
+        until = Date.now() + COOLDOWN_SECONDS * 1000;
+        try { localStorage.setItem(COOLDOWN_KEY, String(until)); } catch (e) {}
+      }
+      return until > Date.now();
     }
 
-    function startCooldownTimer(seconds) {
-      var secs = Math.max(1, Number(seconds) || COOLDOWN_SECONDS);
+    function startSilentCooldown(seconds) {
+      var secs = Math.max(1, Math.min(COOLDOWN_SECONDS, Number(seconds) || COOLDOWN_SECONDS));
       var until = Date.now() + secs * 1000;
       try { localStorage.setItem(COOLDOWN_KEY, String(until)); } catch (e) {}
-      updateCooldownUi();
-    }
-
-    function updateCooldownUi() {
-      var btn = byId("submitBtn");
-      var note = byId("cooldownNote");
-      if (!btn || !note) return;
-
-      if (isSubmittingReview) {
-        btn.disabled = true;
-        btn.textContent = "Menghantar...";
-        return;
-      }
-
-      var rem = getCooldownRemainingSeconds();
-      if (rem > 0) {
-        btn.disabled = true;
-        btn.textContent = "Tunggu " + rem + "s Untuk Hantar Lagi";
-        note.textContent = "Anti-spam aktif: sila tunggu " + rem + " saat sebelum menghantar feedback seterusnya.";
-      } else {
-        btn.disabled = false;
-        btn.textContent = "Hantar Feedback Sekarang";
-        note.textContent = "Anti-spam aktif: cooldown " + COOLDOWN_SECONDS + " saat selepas setiap penghantaran.";
-      }
     }
 
     function setConnectionState(isOnline, labelText) {
@@ -1038,21 +1036,12 @@
       }
     });
 
-    function checkUrlOwnerAccess() {
-      try {
-        var params = new URLSearchParams(window.location.search || "");
-        if (params.get("admin") === OWNER_PIN) {
-          byId("adminBox").classList.add("visible-to-owner");
-          byId("pinBox").style.display = "block";
-        }
-      } catch (e) {}
-    }
-
     function getDbUrl() {
       var saved = "";
       try { saved = (localStorage.getItem(DB_URL_KEY) || "").trim(); } catch (e) {}
-      var base = saved || DEFAULT_DB_URL;
-      return base.replace(/\/+$/, "");
+      var safeSaved = sanitizeDatabaseBaseUrl(saved);
+      if (safeSaved) return safeSaved;
+      return sanitizeDatabaseBaseUrl(DEFAULT_DB_URL) || DEFAULT_DB_URL.replace(/\/+$/, "");
     }
 
     function generateAutoCustomerId() {
@@ -1061,9 +1050,15 @@
       return "SS-" + randPart + timePart;
     }
 
+    function sanitizeCustomerIdValue(rawId) {
+      var clean = String(rawId || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+      if (/^SS-\d{4,10}$/.test(clean)) return clean;
+      return "";
+    }
+
     function getOrCreateAutoCustomerId() {
       var existing = "";
-      try { existing = (localStorage.getItem(CUSTOMER_ID_KEY) || "").trim(); } catch (e) {}
+      try { existing = sanitizeCustomerIdValue(localStorage.getItem(CUSTOMER_ID_KEY) || ""); } catch (e) {}
       if (existing) return existing;
       var created = generateAutoCustomerId();
       try { localStorage.setItem(CUSTOMER_ID_KEY, created); } catch (e) {}
@@ -1072,7 +1067,7 @@
 
     function getDisplayCustomerId(item) {
       if (!item) return "";
-      var cid = String(item.customerId || "").trim().toUpperCase();
+      var cid = sanitizeCustomerIdValue(item.customerId);
       if (cid) return cid;
       var seed = String(item.id || item.createdAt || item.username || "0");
       var digits = seed.replace(/\D/g, "").slice(-7);
@@ -1086,7 +1081,7 @@
     }
 
     function censorCustomerName(nameStr) {
-      var clean = String(nameStr || "").trim();
+      var clean = String(nameStr || "").trim().slice(0, MAX_NAME_LENGTH);
       if (!clean) return "****";
       if (clean.length === 1) return "****";
       return clean.charAt(0) + "****";
@@ -1094,7 +1089,7 @@
 
     function getBuyerTrackingKey(item) {
       if (!item) return "";
-      var cid = String(item.customerId || "").trim().toUpperCase();
+      var cid = sanitizeCustomerIdValue(item.customerId);
       if (cid) return "ID:" + cid;
       if (item.id) return "REC:" + String(item.id);
       return "";
@@ -1141,7 +1136,7 @@
 
     function ensureDayInTimestamp(tsStr, createdAtVal) {
       var daysList = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
-      var raw = String(tsStr || "").trim();
+      var raw = String(tsStr || "").trim().slice(0, 64);
       for (var i = 0; i < daysList.length; i++) {
         if (raw.indexOf(daysList[i] + ",") === 0) {
           return raw;
@@ -1230,6 +1225,9 @@
     function escapeCsvCell(val) {
       var text = String(val === undefined || val === null ? "" : val);
       text = text.replace(/\r?\n/g, " ");
+      if (/^[=+\-@]/.test(text)) {
+        text = "'" + text;
+      }
       if (/[",]/.test(text)) {
         return '"' + text.replace(/"/g, '""') + '"';
       }
@@ -1240,7 +1238,8 @@
       if (document.activeElement && document.activeElement.blur) {
         document.activeElement.blur();
       }
-      selectedRating = Number(val) || 5;
+      var num = Number(val);
+      selectedRating = (num >= 1 && num <= 5) ? Math.floor(num) : 5;
       var btns = byId("starPicker").querySelectorAll(".star-btn");
       for (var i = 0; i < btns.length; i++) {
         if (i < selectedRating) {
@@ -1254,7 +1253,8 @@
     }
 
     function setFilter(val) {
-      activeFilter = Number(val) || 0;
+      var num = Number(val);
+      activeFilter = (num >= 1 && num <= 5) ? Math.floor(num) : 0;
       var chips = byId("filterBar").querySelectorAll(".filter-pill");
       for (var i = 0; i < chips.length; i++) {
         var f = Number(chips[i].getAttribute("data-filter"));
@@ -1268,13 +1268,29 @@
     }
 
     function setSort(val) {
-      activeSort = val || "latest";
+      var allowed = { latest: true, highest_rating: true, highest_robux: true };
+      activeSort = allowed[val] ? val : "latest";
       renderAll();
     }
 
     function handleProofFile(input) {
       var file = input.files && input.files[0];
       if (!file) return;
+
+      var mimeType = String(file.type || "").toLowerCase();
+      if (!ALLOWED_IMAGE_MIME[mimeType]) {
+        clearProof();
+        showAlert("Format fail tidak disokong. Sila pilih gambar JPG, PNG atau WebP.", "error");
+        return;
+      }
+
+      if (file.size > 10 * 1024 * 1024) {
+        clearProof();
+        showAlert("Saiz fail gambar terlalu besar (maksimum 10 MB).", "error");
+        return;
+      }
+
+      clearAlert();
       var reader = new FileReader();
       reader.onload = function () {
         var img = new Image();
@@ -1295,11 +1311,21 @@
           canvas.width = w;
           canvas.height = h;
           canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          compressedProofDataUrl = canvas.toDataURL("image/jpeg", 0.48);
+          var outData = canvas.toDataURL("image/jpeg", 0.48);
+          if (!isSafeImageDataUrl(outData)) {
+            clearProof();
+            showAlert("Gambar bukti tidak dapat diproses dengan selamat.", "error");
+            return;
+          }
+          compressedProofDataUrl = outData;
           var kb = Math.round((compressedProofDataUrl.length * 3) / 4 / 1024);
           byId("previewImg").src = compressedProofDataUrl;
           byId("previewMeta").textContent = "Dimampatkan (~" + kb + " KB)";
           byId("previewBox").style.display = "flex";
+        };
+        img.onerror = function () {
+          clearProof();
+          showAlert("Fail gambar rosak atau tidak sah.", "error");
         };
         img.src = reader.result;
       };
@@ -1312,15 +1338,50 @@
       byId("previewBox").style.display = "none";
     }
 
+    function normalizeReviewRecord(rawObj, recordId) {
+      if (!rawObj || typeof rawObj !== "object") return null;
+      var uname = String(rawObj.username || "").trim().slice(0, MAX_NAME_LENGTH);
+      if (!uname) return null;
+
+      var rbx = Number(rawObj.robux);
+      if (!isFinite(rbx) || rbx < 1 || rbx > MAX_ROBUX_AMOUNT) return null;
+      rbx = Math.floor(rbx);
+
+      var rt = Number(rawObj.rating);
+      rt = (rt >= 1 && rt <= 5) ? Math.floor(rt) : 5;
+
+      var created = Number(rawObj.createdAt);
+      if (!isFinite(created) || created <= 0) created = Date.now();
+
+      var cid = sanitizeCustomerIdValue(rawObj.customerId);
+      var cmt = String(rawObj.comment || "").trim().slice(0, MAX_COMMENT_LENGTH);
+      var proofVal = isSafeImageDataUrl(rawObj.proof) ? String(rawObj.proof) : "";
+      var quoteVal = STAR_QUOTES[rt] || getStarQuote(rt);
+      var tsVal = ensureDayInTimestamp(rawObj.timestampMYT, created);
+
+      return {
+        id: recordId ? String(recordId) : "",
+        customerId: cid,
+        username: uname,
+        robux: rbx,
+        rating: rt,
+        ratingQuote: quoteVal,
+        comment: cmt,
+        proof: proofVal,
+        createdAt: created,
+        timestampMYT: tsVal
+      };
+    }
+
     function rebuildReviewsFromMap() {
       var arr = [];
       var keys = Object.keys(reviewsMap);
       for (var i = 0; i < keys.length; i++) {
         var k = keys[i];
-        var item = reviewsMap[k];
-        if (item && item.username) {
-          item.id = k;
-          arr.push(item);
+        var norm = normalizeReviewRecord(reviewsMap[k], k);
+        if (norm) {
+          reviewsMap[k] = norm;
+          arr.push(norm);
         }
       }
       arr.sort(function (a, b) {
@@ -1342,10 +1403,10 @@
             reviewsMap = {};
             for (var i = 0; i < parsed.length; i++) {
               var entry = parsed[i];
-              if (entry && entry.username) {
-                var key = entry.id ? String(entry.id) : ("local_" + i + "_" + (entry.createdAt || Date.now()));
-                entry.id = key;
-                reviewsMap[key] = entry;
+              var key = (entry && entry.id) ? String(entry.id) : ("local_" + i + "_" + ((entry && entry.createdAt) || Date.now()));
+              var norm = normalizeReviewRecord(entry, key);
+              if (norm) {
+                reviewsMap[key] = norm;
               }
             }
             rebuildReviewsFromMap();
@@ -1370,10 +1431,9 @@
         var keys = Object.keys(dataObj);
         for (var i = 0; i < keys.length; i++) {
           var k = keys[i];
-          if (dataObj[k] && dataObj[k].username) {
-            var item = dataObj[k];
-            item.id = k;
-            reviewsMap[k] = item;
+          var norm = normalizeReviewRecord(dataObj[k], k);
+          if (norm) {
+            reviewsMap[k] = norm;
           }
         }
       }
@@ -1398,10 +1458,12 @@
       if (parts.length === 1) {
         if (dataVal === null || dataVal === undefined) {
           delete reviewsMap[recordId];
-        } else if (typeof dataVal === "object" && dataVal.username) {
-          dataVal.id = recordId;
-          reviewsMap[recordId] = dataVal;
-          highlightNewCard(recordId);
+        } else {
+          var norm = normalizeReviewRecord(dataVal, recordId);
+          if (norm) {
+            reviewsMap[recordId] = norm;
+            highlightNewCard(recordId);
+          }
         }
       } else if (parts.length > 1 && reviewsMap[recordId]) {
         var fieldKey = parts[1];
@@ -1409,6 +1471,12 @@
           delete reviewsMap[recordId][fieldKey];
         } else {
           reviewsMap[recordId][fieldKey] = dataVal;
+        }
+        var updatedNorm = normalizeReviewRecord(reviewsMap[recordId], recordId);
+        if (updatedNorm) {
+          reviewsMap[recordId] = updatedNorm;
+        } else {
+          delete reviewsMap[recordId];
         }
       }
 
@@ -1491,7 +1559,7 @@
 
     function getReviewFingerprint(item) {
       return [
-        String(item.customerId || "").trim().toUpperCase(),
+        sanitizeCustomerIdValue(item.customerId),
         String(item.username || "").trim().toLowerCase(),
         Number(item.robux) || 0,
         Number(item.rating) || 5,
@@ -1591,11 +1659,11 @@
         var verifiedHtml = robuxCount >= 1
           ? '<span class="verified-tag">&#10003; Pembelian Disahkan</span>'
           : "";
-        var quoteText = escapeHtml(item.ratingQuote || getStarQuote(starsCount));
+        var quoteText = escapeHtml(getStarQuote(starsCount));
         var commentHtml = item.comment
           ? '<p class="feedback-comment">' + escapeHtml(item.comment) + "</p>"
           : '<p class="feedback-comment" style="color:var(--muted);font-style:italic;">Tiada feedback bertulis disertakan.</p>';
-        var proofHtml = item.proof
+        var proofHtml = isSafeImageDataUrl(item.proof)
           ? '<div class="proof-wrap"><img src="' + escapeHtml(item.proof) + '" alt="Bukti" onclick="openLightbox(this.src)" /></div>'
           : "";
         var fullTimeWithDay = ensureDayInTimestamp(item.timestampMYT, item.createdAt);
@@ -1669,43 +1737,49 @@
         return;
       }
 
-      var remCooldown = getCooldownRemainingSeconds();
-      if (remCooldown > 0) {
-        showAlert("Sila tunggu " + remCooldown + " saat sebelum menghantar feedback baharu.", "error");
-        updateCooldownUi();
+      if (isInSilentCooldown()) {
+        showAlert("Feedback anda telah pun direkodkan sebentar tadi. Sila cuba semula kemudian.", "error");
         return;
       }
 
-      var customerName = byId("customerNameInput").value.trim();
+      var customerName = byId("customerNameInput").value.trim().slice(0, MAX_NAME_LENGTH);
       var robuxRaw = byId("robuxInput").value.trim();
       var robuxNum = Number(robuxRaw);
-      var comment = byId("commentInput").value.trim();
+      var comment = byId("commentInput").value.trim().slice(0, MAX_COMMENT_LENGTH);
 
       if (!customerName) {
         showAlert("Sila masukkan Nama anda.", "error");
         return;
       }
-      if (!robuxRaw || Math.floor(robuxNum) !== robuxNum || robuxNum < 1) {
-        showAlert("Sila masukkan jumlah Robux dalam nombor bulat positif (sekurang-kurangnya 1).", "error");
+      if (!robuxRaw || !isFinite(robuxNum) || Math.floor(robuxNum) !== robuxNum || robuxNum < 1 || robuxNum > MAX_ROBUX_AMOUNT) {
+        showAlert("Sila masukkan jumlah Robux yang sah (1 hingga " + MAX_ROBUX_AMOUNT.toLocaleString("en-US") + ").", "error");
+        return;
+      }
+      if (compressedProofDataUrl && !isSafeImageDataUrl(compressedProofDataUrl)) {
+        clearProof();
+        showAlert("Gambar bukti tidak sah. Sila muat naik semula.", "error");
         return;
       }
 
+      var safeRating = (selectedRating >= 1 && selectedRating <= 5) ? Math.floor(selectedRating) : 5;
       var autoCustomerId = getOrCreateAutoCustomerId();
 
       var newReview = {
         customerId: autoCustomerId,
         username: customerName,
         robux: robuxNum,
-        rating: selectedRating,
-        ratingQuote: getStarQuote(selectedRating),
+        rating: safeRating,
+        ratingQuote: getStarQuote(safeRating),
         comment: comment,
         proof: compressedProofDataUrl || "",
         createdAt: Date.now(),
         timestampMYT: formatMYT(new Date())
       };
 
+      var btn = byId("submitBtn");
       isSubmittingReview = true;
-      updateCooldownUi();
+      btn.disabled = true;
+      btn.textContent = "Menghantar...";
 
       fetch(getDbUrl() + "/reviews.json", {
         method: "POST",
@@ -1717,7 +1791,8 @@
           return res.json();
         })
         .then(function (created) {
-          var assignedId = (created && created.name) || String(Date.now());
+          var assignedId = (created && created.name) ? String(created.name).replace(/[^A-Za-z0-9_-]/g, "") : "";
+          if (!assignedId) assignedId = String(Date.now());
           newReview.id = assignedId;
           reviewsMap[assignedId] = newReview;
           rebuildReviewsFromMap();
@@ -1737,7 +1812,7 @@
           byId("reviewForm").reset();
           setRating(5);
           clearProof();
-          startCooldownTimer(COOLDOWN_SECONDS);
+          startSilentCooldown(COOLDOWN_SECONDS);
           showAlert("Terima kasih! Feedback anda terus dipaparkan secara realtime.", "success");
 
           var feedEl = byId("feedSection");
@@ -1750,16 +1825,19 @@
         })
         .finally(function () {
           isSubmittingReview = false;
-          updateCooldownUi();
+          btn.disabled = false;
+          btn.textContent = "Hantar Feedback Sekarang";
         });
     }
 
     function deleteReview(id) {
       if (!adminUnlocked) return;
-      fetch(getDbUrl() + "/reviews/" + encodeURIComponent(id) + ".json", { method: "DELETE" })
+      var cleanId = String(id || "").trim().replace(/[^A-Za-z0-9_-]/g, "");
+      if (!cleanId) return;
+      fetch(getDbUrl() + "/reviews/" + encodeURIComponent(cleanId) + ".json", { method: "DELETE" })
         .then(function (res) {
           if (!res.ok) throw new Error("HTTP " + res.status);
-          delete reviewsMap[id];
+          delete reviewsMap[cleanId];
           rebuildReviewsFromMap();
           saveLocalCache();
           renderAll();
@@ -1771,6 +1849,7 @@
     }
 
     function openLightbox(src) {
+      if (!isSafeImageDataUrl(src)) return;
       byId("lightboxImg").src = src;
       byId("lightbox").classList.add("open");
     }
@@ -1809,6 +1888,7 @@
         byId("adminStatus").textContent = "Mod Pemilik aktif (Auto ID peranti: " + getOrCreateAutoCustomerId() + ").";
         renderAll();
       } else {
+        byId("pinInput").value = "";
         alert("PIN Pemilik salah.");
       }
     }
@@ -1827,14 +1907,21 @@
     }
 
     function saveDbAndSync() {
+      if (!adminUnlocked) return;
       var val = byId("dbUrlInput").value.trim();
-      if (!val) return;
-      try { localStorage.setItem(DB_URL_KEY, val); } catch (e) {}
+      var safeVal = sanitizeDatabaseBaseUrl(val);
+      if (!safeVal) {
+        byId("adminStatus").textContent = "URL Firebase tidak sah. Sila guna URL https://...firebasedatabase.app atau firebaseio.com.";
+        return;
+      }
+      byId("dbUrlInput").value = safeVal;
+      try { localStorage.setItem(DB_URL_KEY, safeVal); } catch (e) {}
       fetchCloudReviews();
       startRealtimeStream();
     }
 
     function exportSummaryCsv() {
+      if (!adminUnlocked) return;
       var headers = [
         "Bil",
         "Auto ID",
@@ -1867,7 +1954,7 @@
           rbx,
           badges.length > 0 ? badges.join(" / ") : "Biasa",
           rt,
-          item.ratingQuote || getStarQuote(rt),
+          getStarQuote(rt),
           ensureDayInTimestamp(item.timestampMYT, item.createdAt),
           item.comment || ""
         ];
@@ -1887,6 +1974,7 @@
     }
 
     function exportBackupJson() {
+      if (!adminUnlocked) return;
       var blob = new Blob([JSON.stringify(reviews, null, 2)], { type: "application/json" });
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -1896,49 +1984,37 @@
     }
 
     function triggerImportJson() {
+      if (!adminUnlocked) return;
       byId("importJsonFile").click();
     }
 
     function uploadItemsToCloud(listItems, statusMessage) {
+      if (!adminUnlocked) return;
       var uniqueNewItems = [];
       var skippedCount = 0;
       var combinedPool = reviews.slice();
 
       for (var i = 0; i < listItems.length; i++) {
-        var item = listItems[i];
-        if (item && item.username && item.robux) {
-          var rNum = Number(item.rating) || 5;
-          var candidate = {
-            id: item.id ? String(item.id) : "",
-            customerId: item.customerId ? String(item.customerId).trim().toUpperCase() : generateAutoCustomerId(),
-            username: String(item.username),
-            robux: Number(item.robux) || 1,
-            rating: rNum,
-            ratingQuote: String(item.ratingQuote || getStarQuote(rNum)),
-            comment: String(item.comment || ""),
-            proof: String(item.proof || ""),
-            createdAt: Number(item.createdAt) || (Date.now() + i),
-            timestampMYT: String(item.timestampMYT || formatMYT(new Date()))
-          };
-
-          if (isDuplicateReview(candidate, combinedPool)) {
+        var norm = normalizeReviewRecord(listItems[i], "");
+        if (norm) {
+          if (isDuplicateReview(norm, combinedPool)) {
             skippedCount += 1;
             continue;
           }
 
           var payload = {
-            customerId: candidate.customerId,
-            username: candidate.username,
-            robux: candidate.robux,
-            rating: candidate.rating,
-            ratingQuote: candidate.ratingQuote,
-            comment: candidate.comment,
-            proof: candidate.proof,
-            createdAt: candidate.createdAt,
-            timestampMYT: candidate.timestampMYT
+            customerId: norm.customerId || generateAutoCustomerId(),
+            username: norm.username,
+            robux: norm.robux,
+            rating: norm.rating,
+            ratingQuote: norm.ratingQuote,
+            comment: norm.comment,
+            proof: norm.proof,
+            createdAt: norm.createdAt,
+            timestampMYT: norm.timestampMYT
           };
           uniqueNewItems.push(payload);
-          combinedPool.push(candidate);
+          combinedPool.push(norm);
         }
       }
 
@@ -1974,8 +2050,14 @@
     }
 
     function handleImportJson(input) {
+      if (!adminUnlocked) return;
       var file = input.files && input.files[0];
       if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        byId("adminStatus").textContent = "Fail sandaran terlalu besar (maksimum 5 MB).";
+        input.value = "";
+        return;
+      }
       var reader = new FileReader();
       reader.onload = function () {
         try {
@@ -1992,6 +2074,7 @@
     }
 
     function restoreLocalToCloud() {
+      if (!adminUnlocked) return;
       loadLocalCache();
       if (!reviews || reviews.length === 0) {
         byId("adminStatus").textContent = "Tiada feedback dalam cache peranti untuk dimuat naik semula.";
@@ -2002,7 +2085,6 @@
 
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden) {
-        updateCooldownUi();
         fetchCloudReviews(true);
         if (!realtimeEventSource) {
           startRealtimeStream();
@@ -2014,9 +2096,6 @@
     setRating(5);
     updateClock();
     setInterval(updateClock, 1000);
-    updateCooldownUi();
-    cooldownIntervalTimer = setInterval(updateCooldownUi, 1000);
-    checkUrlOwnerAccess();
     loadLocalCache();
     renderAll();
     fetchCloudReviews();
