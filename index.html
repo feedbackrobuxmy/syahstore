@@ -538,6 +538,19 @@
       color: #7dd3fc;
     }
 
+    .topup-buyer-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.38);
+      color: #fde047;
+    }
+
     .verified-tag {
       display: inline-flex;
       align-items: center;
@@ -825,6 +838,7 @@
         </div>
         <div class="admin-actions">
           <button type="button" class="btn btn-secondary" onclick="saveDbAndSync()">Simpan URL &amp; Tarik Data</button>
+          <button type="button" class="btn btn-secondary" onclick="exportSummaryCsv()">Eksport Ringkasan (.csv)</button>
           <button type="button" class="btn btn-secondary" onclick="exportBackupJson()">Muat Turun Sandaran (.json)</button>
           <button type="button" class="btn btn-secondary" onclick="triggerImportJson()">Upload / Pulih Sandaran (.json)</button>
           <button type="button" class="btn btn-secondary" onclick="restoreLocalToCloud()">Muat Naik Semula Cache ke Awan</button>
@@ -844,6 +858,7 @@
     var OWNER_PIN = "132343";
     var STORAGE_KEY = "syahstore_feedback_cache_v1";
     var DB_URL_KEY = "syahstore_firebase_url_v1";
+    var TOPUP_BUYER_MIN_ROBUX = 1;
 
     var STAR_QUOTES = {
       1: "Kurang memuaskan / Perlu penambahbaikan",
@@ -1027,6 +1042,15 @@
         .replace(/'/g, "&#39;");
     }
 
+    function escapeCsvCell(val) {
+      var text = String(val === undefined || val === null ? "" : val);
+      text = text.replace(/\r?\n/g, " ");
+      if (/[",]/.test(text)) {
+        return '"' + text.replace(/"/g, '""') + '"';
+      }
+      return text;
+    }
+
     function setRating(val) {
       if (document.activeElement && document.activeElement.blur) {
         document.activeElement.blur();
@@ -1206,6 +1230,9 @@
         var initial = escapeHtml(rawBuyerName.charAt(0));
         var maskedName = escapeHtml(censorCustomerName(rawBuyerName));
         var robuxCount = Number(item.robux) || 0;
+        var topupBuyerHtml = robuxCount >= TOPUP_BUYER_MIN_ROBUX
+          ? '<span class="topup-buyer-tag">&#9733; Top-Up Buyer</span>'
+          : "";
         var verifiedHtml = robuxCount >= 1
           ? '<span class="verified-tag">&#10003; Pembelian Disahkan</span>'
           : "";
@@ -1230,6 +1257,7 @@
                   '<div class="customer-name">' + maskedName + "</div>" +
                   '<div class="meta-badges-row">' +
                     '<span class="robux-tag">' + robuxCount.toLocaleString("en-US") + " Robux</span>" +
+                    topupBuyerHtml +
                     verifiedHtml +
                   "</div>" +
                 "</div>" +
@@ -1429,6 +1457,50 @@
       if (!val) return;
       try { localStorage.setItem(DB_URL_KEY, val); } catch (e) {}
       fetchCloudReviews();
+    }
+
+    function exportSummaryCsv() {
+      var headers = [
+        "Bil",
+        "Nama Tersensor",
+        "Robux Terjual",
+        "Lencana",
+        "Rating",
+        "Ringkasan Rating",
+        "Waktu MYT",
+        "Feedback / Komen"
+      ];
+      var lines = [headers.map(escapeCsvCell).join(",")];
+      var totalRobux = 0;
+
+      for (var i = 0; i < reviews.length; i++) {
+        var item = reviews[i];
+        var rbx = Number(item.robux) || 0;
+        var rt = Math.min(5, Math.max(1, Number(item.rating) || 5));
+        totalRobux += rbx;
+        var row = [
+          i + 1,
+          censorCustomerName(item.username || "Pelanggan"),
+          rbx,
+          rbx >= TOPUP_BUYER_MIN_ROBUX ? "Top-Up Buyer / Pembelian Disahkan" : "Biasa",
+          rt,
+          item.ratingQuote || getStarQuote(rt),
+          ensureDayInTimestamp(item.timestampMYT, item.createdAt),
+          item.comment || ""
+        ];
+        lines.push(row.map(escapeCsvCell).join(","));
+      }
+
+      lines.push("");
+      lines.push(["Jumlah Feedback", reviews.length, "Jumlah Robux Terjual", totalRobux].map(escapeCsvCell).join(","));
+
+      var csvContent = "\uFEFF" + lines.join("\r\n");
+      var blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "syahstore_ringkasan_laporan_" + Date.now() + ".csv";
+      a.click();
+      byId("adminStatus").textContent = "Ringkasan laporan .csv berjaya dimuat turun (" + reviews.length + " rekod).";
     }
 
     function exportBackupJson() {
