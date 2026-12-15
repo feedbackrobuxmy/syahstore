@@ -538,6 +538,20 @@
       color: #7dd3fc;
     }
 
+    .auto-id-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(167, 139, 250, 0.14);
+      border: 1px solid rgba(167, 139, 250, 0.36);
+      color: #ddd6fe;
+      font-variant-numeric: tabular-nums;
+    }
+
     .topup-buyer-tag {
       display: inline-flex;
       align-items: center;
@@ -940,6 +954,16 @@
       return created;
     }
 
+    function getDisplayCustomerId(item) {
+      if (!item) return "";
+      var cid = String(item.customerId || "").trim().toUpperCase();
+      if (cid) return cid;
+      var seed = String(item.id || item.createdAt || item.username || "0");
+      var digits = seed.replace(/\D/g, "").slice(-7);
+      if (!digits) digits = "0000001";
+      return "SS-" + digits.padStart(7, "0");
+    }
+
     function getStarQuote(rating) {
       var r = Number(rating) || 5;
       return STAR_QUOTES[r] || STAR_QUOTES[5];
@@ -1273,6 +1297,8 @@
         var rawBuyerName = String(item.username || "Pelanggan").trim() || "Pelanggan";
         var initial = escapeHtml(rawBuyerName.charAt(0));
         var maskedName = escapeHtml(censorCustomerName(rawBuyerName));
+        var displayId = escapeHtml(getDisplayCustomerId(item));
+        var autoIdHtml = '<span class="auto-id-tag">ID: ' + displayId + "</span>";
         var robuxCount = Number(item.robux) || 0;
         var topupBuyerHtml = isTopUpBuyer(item, purchaseCounts)
           ? '<span class="topup-buyer-tag">&#9733; Top-Up Buyer</span>'
@@ -1301,6 +1327,7 @@
                   '<div class="customer-name">' + maskedName + "</div>" +
                   '<div class="meta-badges-row">' +
                     '<span class="robux-tag">' + robuxCount.toLocaleString("en-US") + " Robux</span>" +
+                    autoIdHtml +
                     topupBuyerHtml +
                     verifiedHtml +
                   "</div>" +
@@ -1532,7 +1559,7 @@
         if (rbx >= 1) badges.push("Pembelian Disahkan");
         var row = [
           i + 1,
-          item.customerId || "",
+          getDisplayCustomerId(item),
           censorCustomerName(item.username || "Pelanggan"),
           rbx,
           badges.length > 0 ? badges.join(" / ") : "Biasa",
