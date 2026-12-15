@@ -360,8 +360,25 @@
       transform: scale(0.93);
     }
 
+    .rating-guide-bar {
+      margin-top: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .rating-current-pill {
+      font-weight: 800;
+      color: var(--gold);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
     .rating-note {
-      margin-top: 8px;
+      margin-top: 7px;
       padding: 9px 12px;
       border-radius: 11px;
       background: rgba(250, 204, 21, 0.08);
@@ -832,11 +849,15 @@
         <div class="field-group">
           <label>Penilaian Servis *</label>
           <div class="rating-row" id="starPicker">
-            <button type="button" class="star-btn active" onclick="setRating(1)">&#9733;</button>
-            <button type="button" class="star-btn active" onclick="setRating(2)">&#9733;</button>
-            <button type="button" class="star-btn active" onclick="setRating(3)">&#9733;</button>
-            <button type="button" class="star-btn active" onclick="setRating(4)">&#9733;</button>
-            <button type="button" class="star-btn active" onclick="setRating(5)">&#9733;</button>
+            <button type="button" class="star-btn active" onclick="setRating(1)" aria-label="1 Bintang">&#9733;</button>
+            <button type="button" class="star-btn active" onclick="setRating(2)" aria-label="2 Bintang">&#9733;</button>
+            <button type="button" class="star-btn active" onclick="setRating(3)" aria-label="3 Bintang">&#9733;</button>
+            <button type="button" class="star-btn active" onclick="setRating(4)" aria-label="4 Bintang">&#9733;</button>
+            <button type="button" class="star-btn active" onclick="setRating(5)" aria-label="5 Bintang">&#9733;</button>
+          </div>
+          <div class="rating-guide-bar">
+            <span>Panduan: Tekan bintang 1 hingga 5 untuk ubah penilaian anda.</span>
+            <span class="rating-current-pill" id="ratingCurrentLabel">Dipilih: 5 / 5 &#9733;</span>
           </div>
           <div class="rating-note" id="starQuoteBanner">5 Bintang — Terbaik / Sangat berpuas hati!</div>
         </div>
@@ -1302,6 +1323,10 @@
         }
       }
       var labelBintang = selectedRating === 1 ? "1 Bintang" : selectedRating + " Bintang";
+      var curLabel = byId("ratingCurrentLabel");
+      if (curLabel) {
+        curLabel.innerHTML = "Dipilih: " + selectedRating + " / 5 &#9733;";
+      }
       byId("starQuoteBanner").textContent = labelBintang + " — " + getStarQuote(selectedRating);
     }
 
