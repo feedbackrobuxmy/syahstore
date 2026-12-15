@@ -760,6 +760,12 @@
       color: var(--accent-1);
     }
 
+    .filter-pill.proof-pill.active {
+      background: rgba(147, 197, 253, 0.16);
+      border-color: rgba(147, 197, 253, 0.42);
+      color: var(--accent-3);
+    }
+
     .feedback-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -1200,6 +1206,7 @@
         <button type="button" class="filter-pill" data-filter="3" onclick="setFilter(3)">3 &#9733;</button>
         <button type="button" class="filter-pill" data-filter="2" onclick="setFilter(2)">2 &#9733;</button>
         <button type="button" class="filter-pill" data-filter="1" onclick="setFilter(1)">1 &#9733;</button>
+        <button type="button" class="filter-pill proof-pill" id="proofFilterBtn" onclick="toggleProofOnlyFilter()">Ada Bukti Gambar</button>
       </div>
 
       <div id="reviewsList"></div>
@@ -1307,6 +1314,7 @@
     var hasLoadedOnce = false;
     var selectedRating = 5;
     var activeFilter = 0;
+    var proofOnlyFilter = false;
     var activeSort = "latest";
     var compressedProofDataUrl = "";
     var isSubmittingReview = false;
@@ -1691,7 +1699,7 @@
     function setFilter(val) {
       var num = Number(val);
       activeFilter = (num >= 1 && num <= 5) ? Math.floor(num) : 0;
-      var chips = byId("filterBar").querySelectorAll(".filter-pill");
+      var chips = byId("filterBar").querySelectorAll(".filter-pill[data-filter]");
       for (var i = 0; i < chips.length; i++) {
         var f = Number(chips[i].getAttribute("data-filter"));
         if (f === activeFilter) {
@@ -1699,6 +1707,16 @@
         } else {
           chips[i].classList.remove("active");
         }
+      }
+      renderAll();
+    }
+
+    function toggleProofOnlyFilter() {
+      proofOnlyFilter = !proofOnlyFilter;
+      var btn = byId("proofFilterBtn");
+      if (btn) {
+        if (proofOnlyFilter) btn.classList.add("active");
+        else btn.classList.remove("active");
       }
       renderAll();
     }
@@ -2092,7 +2110,10 @@
       for (var f = 0; f < reviews.length; f++) {
         var rItem = reviews[f];
         var rStars = Math.min(5, Math.max(1, Number(rItem.rating) || 5));
-        if (activeFilter === 0 || rStars === activeFilter) {
+        var hasProof = isSafeImageDataUrl(rItem.proof);
+        var matchStar = (activeFilter === 0 || rStars === activeFilter);
+        var matchProof = (!proofOnlyFilter || hasProof);
+        if (matchStar && matchProof) {
           filtered.push(rItem);
         }
       }
@@ -2100,9 +2121,14 @@
       filtered = sortReviewsList(filtered);
 
       if (filtered.length === 0) {
-        var msgEmpty = total === 0
-          ? "Belum ada feedback lagi. Jadilah pelanggan pertama berkongsi feedback anda di SyahStore!"
-          : "Tiada feedback untuk penapis bintang yang dipilih.";
+        var msgEmpty;
+        if (total === 0) {
+          msgEmpty = "Belum ada feedback lagi. Jadilah pelanggan pertama berkongsi feedback anda di SyahStore!";
+        } else if (proofOnlyFilter) {
+          msgEmpty = "Tiada feedback dengan bukti gambar untuk penapis ini.";
+        } else {
+          msgEmpty = "Tiada feedback untuk penapis bintang yang dipilih.";
+        }
         listEl.innerHTML = '<div class="empty-state">' + msgEmpty + "</div>";
         return;
       }
@@ -2311,6 +2337,9 @@
 
           if (activeFilter !== 0 && activeFilter !== newReview.rating) {
             setFilter(0);
+          }
+          if (proofOnlyFilter && !newReview.proof) {
+            toggleProofOnlyFilter();
           }
           if (activeSort !== "latest") {
             activeSort = "latest";
