@@ -22,8 +22,10 @@
       --accent-3: #60a5fa;
       --mint: #4ade80;
       --rose: #fb7185;
-      --glow-1: rgba(167, 139, 250, 0.13);
-      --glow-2: rgba(244, 206, 116, 0.09);
+      --glow-1: rgba(167, 139, 250, 0.14);
+      --glow-2: rgba(244, 206, 116, 0.10);
+      --pattern-dot: rgba(214, 224, 245, 0.065);
+      --pattern-card: rgba(244, 206, 116, 0.045);
       --radius: 22px;
       --radius-sm: 14px;
     }
@@ -43,8 +45,10 @@
       --accent-1-soft: rgba(232, 180, 254, 0.14);
       --accent-2: #5eead4;
       --accent-3: #f9a8d4;
-      --glow-1: rgba(232, 180, 254, 0.14);
+      --glow-1: rgba(232, 180, 254, 0.15);
       --glow-2: rgba(94, 234, 212, 0.09);
+      --pattern-dot: rgba(232, 180, 254, 0.065);
+      --pattern-card: rgba(232, 180, 254, 0.05);
     }
 
     body[data-theme="emerald"] {
@@ -62,8 +66,10 @@
       --accent-1-soft: rgba(110, 231, 183, 0.13);
       --accent-2: #7dd3fc;
       --accent-3: #fde047;
-      --glow-1: rgba(110, 231, 183, 0.13);
+      --glow-1: rgba(110, 231, 183, 0.14);
       --glow-2: rgba(125, 211, 252, 0.09);
+      --pattern-dot: rgba(110, 231, 183, 0.065);
+      --pattern-card: rgba(110, 231, 183, 0.045);
     }
 
     * {
@@ -78,7 +84,10 @@
       background-color: var(--bg);
       background-image:
         radial-gradient(ellipse 85% 36% at 50% -6%, var(--glow-1), transparent 70%),
-        radial-gradient(ellipse 65% 30% at 88% 12%, var(--glow-2), transparent 65%);
+        radial-gradient(ellipse 65% 30% at 88% 12%, var(--glow-2), transparent 65%),
+        radial-gradient(var(--pattern-dot) 1.15px, transparent 1.15px);
+      background-size: 100% 100%, 100% 100%, 22px 22px;
+      background-position: 0 0, 0 0, 0 0;
       color: var(--text);
       line-height: 1.55;
       padding-bottom: 88px;
@@ -100,7 +109,15 @@
     /* HERO HEADER */
     .hero-card {
       position: relative;
-      background: linear-gradient(155deg, var(--surface-2) 0%, var(--surface) 100%);
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          var(--pattern-card) 0px,
+          var(--pattern-card) 1px,
+          transparent 1px,
+          transparent 12px
+        ),
+        linear-gradient(155deg, var(--surface-2) 0%, var(--surface) 100%);
       border: 1px solid var(--border-accent);
       border-radius: var(--radius);
       padding: 22px;
@@ -327,7 +344,10 @@
     }
 
     .stat-card {
-      background: var(--surface);
+      background:
+        radial-gradient(var(--pattern-dot) 1px, transparent 1px),
+        var(--surface);
+      background-size: 14px 14px, 100% 100%;
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 15px 12px;
@@ -392,7 +412,15 @@
 
     /* MAIN PANELS */
     .panel-card {
-      background: var(--surface);
+      background:
+        repeating-linear-gradient(
+          90deg,
+          var(--pattern-card) 0px,
+          var(--pattern-card) 1px,
+          transparent 1px,
+          transparent 24px
+        ),
+        var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 22px;
@@ -884,7 +912,15 @@
 
     /* FEEDBACK CARDS */
     .feedback-card {
-      background: var(--surface);
+      background:
+        repeating-linear-gradient(
+          45deg,
+          var(--pattern-card) 0px,
+          var(--pattern-card) 1px,
+          transparent 1px,
+          transparent 16px
+        ),
+        var(--surface);
       border: 1px solid var(--border);
       border-left: 3px solid var(--accent-1);
       border-radius: 20px;
