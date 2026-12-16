@@ -75,6 +75,20 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: rgba(244, 206, 116, 0.16);
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    input,
+    textarea {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
     }
 
     body {
@@ -618,62 +632,6 @@
       border: 1px solid var(--border-accent);
     }
 
-    .live-preview-box {
-      margin-top: 16px;
-      margin-bottom: 18px;
-      padding: 14px;
-      border-radius: 16px;
-      background: rgba(11, 15, 25, 0.45);
-      border: 1px dashed var(--border-strong);
-    }
-
-    .live-preview-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.69rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      margin-bottom: 9px;
-    }
-
-    .live-preview-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent-1);
-      border-radius: 14px;
-      padding: 12px 14px;
-    }
-
-    .live-preview-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .live-preview-name {
-      font-size: 0.9rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .live-preview-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    .live-preview-comment {
-      margin: 8px 0 0 0;
-      font-size: 0.83rem;
-      color: var(--text);
-      word-break: break-word;
-    }
-
     .btn {
       border: none;
       border-radius: var(--radius-sm);
@@ -834,6 +792,36 @@
       font-weight: 800;
       text-align: right;
       word-break: break-word;
+    }
+
+    .confirm-proof-block {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .confirm-proof-label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .confirm-proof-img {
+      width: 100%;
+      max-height: 170px;
+      object-fit: contain;
+      border-radius: 11px;
+      border: 1px solid var(--border-accent);
+      background: var(--surface);
+      display: block;
+    }
+
+    .confirm-proof-empty {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-style: italic;
     }
 
     .confirm-actions {
@@ -1299,12 +1287,12 @@
         <div class="form-grid-2">
           <div class="field-group">
             <label for="customerNameInput">Nama *</label>
-            <input type="text" id="customerNameInput" placeholder="Contoh: Ali" maxlength="32" oninput="updateLivePreview()" />
+            <input type="text" id="customerNameInput" placeholder="Contoh: Ali" maxlength="32" oninput="refreshDeviceIdChip()" />
           </div>
 
           <div class="field-group">
             <label for="robuxInput">Jumlah Robux Dibeli *</label>
-            <input type="number" id="robuxInput" placeholder="Contoh: 400" min="1" max="1000000" step="1" inputmode="numeric" oninput="updateLivePreview()" />
+            <input type="number" id="robuxInput" placeholder="Contoh: 400" min="1" max="1000000" step="1" inputmode="numeric" />
           </div>
         </div>
 
@@ -1328,7 +1316,7 @@
 
         <div class="field-group">
           <label for="commentInput">Feedback / Komen</label>
-          <textarea id="commentInput" placeholder="Kongsi feedback pembelian anda..." maxlength="500" oninput="updateLivePreview()"></textarea>
+          <textarea id="commentInput" placeholder="Kongsi feedback pembelian anda..." maxlength="500"></textarea>
         </div>
 
         <div class="field-group">
@@ -1343,24 +1331,6 @@
                 <button type="button" class="btn btn-secondary" onclick="clearProof()" style="margin-top:6px;">Buang Gambar</button>
               </div>
             </div>
-          </div>
-        </div>
-
-        <div class="live-preview-box" aria-label="Pratonton Kad Feedback">
-          <div class="live-preview-head">
-            <span>Pratonton Kad Feedback</span>
-            <span id="previewStarsText" style="color:var(--accent-1);">5 / 5 &#9733;</span>
-          </div>
-          <div class="live-preview-card">
-            <div class="live-preview-top">
-              <span class="live-preview-name" id="previewCardName">****</span>
-              <span class="robux-tag" id="previewCardRobux">0 Robux</span>
-            </div>
-            <div class="live-preview-meta">
-              <span class="auto-id-tag" id="previewCardId">ID: SS-...</span>
-              <span class="verified-tag">&#10003; Pembelian Disahkan</span>
-            </div>
-            <p class="live-preview-comment" id="previewCardComment">Kongsi feedback pembelian anda...</p>
           </div>
         </div>
 
@@ -1436,7 +1406,7 @@
     <div class="confirm-modal-card" onclick="event.stopPropagation()">
       <div class="confirm-badge">&#9888; Pengesahan Terakhir</div>
       <h3 class="confirm-title" id="confirmModalTitle">Anda pasti nak hantar feedback ini?</h3>
-      <p class="confirm-desc">Pastikan maklumat yang diisi sudah betul sebelum direkodkan ke papan feedback.</p>
+      <p class="confirm-desc">Pastikan maklumat dan gambar bukti yang diisi sudah betul sebelum direkodkan ke papan feedback.</p>
       <div class="confirm-summary-box">
         <div class="confirm-summary-row">
           <span class="confirm-summary-key">Nama</span>
@@ -1449,6 +1419,11 @@
         <div class="confirm-summary-row">
           <span class="confirm-summary-key">Penilaian</span>
           <span class="confirm-summary-val" id="confirmRatingVal">-</span>
+        </div>
+        <div class="confirm-proof-block">
+          <span class="confirm-proof-label">Gambar Bukti Pembelian</span>
+          <img id="confirmProofImg" class="confirm-proof-img" alt="Gambar bukti untuk pengesahan" style="display:none;" />
+          <span id="confirmProofEmpty" class="confirm-proof-empty">Tiada gambar bukti dilampirkan.</span>
         </div>
       </div>
       <div class="confirm-actions">
@@ -1512,6 +1487,38 @@
 
     function byId(id) {
       return document.getElementById(id);
+    }
+
+    function isEditableTarget(el) {
+      if (!el || !el.tagName) return false;
+      var tag = el.tagName.toUpperCase();
+      return tag === "INPUT" || tag === "TEXTAREA" || !!el.isContentEditable;
+    }
+
+    function installCopyGuard() {
+      document.addEventListener("copy", function (e) {
+        if (!isEditableTarget(e.target)) {
+          e.preventDefault();
+        }
+      });
+
+      document.addEventListener("cut", function (e) {
+        if (!isEditableTarget(e.target)) {
+          e.preventDefault();
+        }
+      });
+
+      document.addEventListener("selectstart", function (e) {
+        if (!isEditableTarget(e.target)) {
+          e.preventDefault();
+        }
+      });
+
+      document.addEventListener("contextmenu", function (e) {
+        if (!isEditableTarget(e.target)) {
+          e.preventDefault();
+        }
+      });
     }
 
     function setTheme(themeName) {
@@ -1640,6 +1647,13 @@
       return created;
     }
 
+    function refreshDeviceIdChip() {
+      var chip = byId("headerDeviceIdChip");
+      if (chip) {
+        chip.textContent = "ID: " + getOrCreateAutoCustomerId();
+      }
+    }
+
     function getDisplayCustomerId(item) {
       if (!item) return "";
       var cid = sanitizeCustomerIdValue(item.customerId);
@@ -1660,21 +1674,6 @@
       if (!clean) return "****";
       if (clean.length === 1) return "****";
       return clean.charAt(0) + "****";
-    }
-
-    function updateLivePreview() {
-      var rawName = byId("customerNameInput").value.trim();
-      var rawRobux = Number(byId("robuxInput").value.trim());
-      var rawComment = byId("commentInput").value.trim();
-      var currentDevId = getOrCreateAutoCustomerId();
-
-      byId("headerDeviceIdChip").textContent = "ID: " + currentDevId;
-      byId("previewCardName").textContent = rawName ? censorCustomerName(rawName) : "****";
-      var safeRobux = (isFinite(rawRobux) && rawRobux > 0) ? Math.floor(rawRobux).toLocaleString("en-US") : "0";
-      byId("previewCardRobux").textContent = safeRobux + " Robux";
-      byId("previewCardId").textContent = "ID: " + currentDevId;
-      byId("previewStarsText").innerHTML = selectedRating + " / 5 &#9733;";
-      byId("previewCardComment").textContent = rawComment ? rawComment : "Kongsi feedback pembelian anda...";
     }
 
     function getBuyerTrackingKey(item) {
@@ -1877,7 +1876,6 @@
         curLabel.innerHTML = "Dipilih: " + selectedRating + " / 5 &#9733;";
       }
       byId("starQuoteBanner").textContent = labelBintang + " — " + getStarQuote(selectedRating);
-      updateLivePreview();
     }
 
     function setFilter(val) {
@@ -2429,11 +2427,29 @@
       byId("confirmNameVal").textContent = censorCustomerName(payloadObj.username);
       byId("confirmRobuxVal").textContent = Number(payloadObj.robux).toLocaleString("en-US") + " Robux";
       byId("confirmRatingVal").textContent = payloadObj.rating + " / 5 ★ (" + getStarQuote(payloadObj.rating) + ")";
+
+      var proofImg = byId("confirmProofImg");
+      var proofEmpty = byId("confirmProofEmpty");
+      if (isSafeImageDataUrl(payloadObj.proof)) {
+        proofImg.src = payloadObj.proof;
+        proofImg.style.display = "block";
+        proofEmpty.style.display = "none";
+      } else {
+        proofImg.removeAttribute("src");
+        proofImg.style.display = "none";
+        proofEmpty.style.display = "inline";
+      }
+
       byId("confirmSubmitModal").classList.add("open");
     }
 
     function closeSubmitConfirmModal() {
       pendingReviewPayload = null;
+      var proofImg = byId("confirmProofImg");
+      if (proofImg) {
+        proofImg.removeAttribute("src");
+        proofImg.style.display = "none";
+      }
       byId("confirmSubmitModal").classList.remove("open");
     }
 
@@ -2545,6 +2561,7 @@
           byId("reviewForm").reset();
           setRating(5);
           clearProof();
+          refreshDeviceIdChip();
           startSilentCooldown(COOLDOWN_SECONDS);
           showAlert("Terima kasih! Feedback anda terus dipaparkan secara realtime.", "success");
 
@@ -2825,7 +2842,9 @@
       }
     });
 
+    installCopyGuard();
     loadSavedTheme();
+    refreshDeviceIdChip();
     byId("dbUrlInput").value = getDbUrl();
     setRating(5);
     updateClock();
