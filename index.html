@@ -91,6 +91,11 @@
       -webkit-touch-callout: default;
     }
 
+    img {
+      -webkit-user-drag: none;
+      user-drag: none;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
@@ -1325,7 +1330,7 @@
             <input type="file" id="proofInput" accept="image/jpeg,image/png,image/webp,image/*" onchange="handleProofFile(this)" />
             <p class="field-hint">Format imej disokong (JPG, PNG, WebP). Gambar dikompres automatik sebelum dihantar.</p>
             <div class="preview-box" id="previewBox">
-              <img id="previewImg" alt="Pratonton bukti" />
+              <img id="previewImg" alt="Pratonton bukti" draggable="false" />
               <div>
                 <div id="previewMeta" style="font-size:0.78rem;color:var(--muted);"></div>
                 <button type="button" class="btn btn-secondary" onclick="clearProof()" style="margin-top:6px;">Buang Gambar</button>
@@ -1422,7 +1427,7 @@
         </div>
         <div class="confirm-proof-block">
           <span class="confirm-proof-label">Gambar Bukti Pembelian</span>
-          <img id="confirmProofImg" class="confirm-proof-img" alt="Gambar bukti untuk pengesahan" style="display:none;" />
+          <img id="confirmProofImg" class="confirm-proof-img" alt="Gambar bukti untuk pengesahan" draggable="false" style="display:none;" />
           <span id="confirmProofEmpty" class="confirm-proof-empty">Tiada gambar bukti dilampirkan.</span>
         </div>
       </div>
@@ -1434,7 +1439,7 @@
   </div>
 
   <div class="lightbox" id="lightbox" onclick="closeLightbox()">
-    <img id="lightboxImg" alt="Bukti penuh" />
+    <img id="lightboxImg" alt="Bukti penuh" draggable="false" />
   </div>
 
   <script>
@@ -1495,6 +1500,13 @@
       return tag === "INPUT" || tag === "TEXTAREA" || !!el.isContentEditable;
     }
 
+    function lockAllImagesDrag() {
+      var imgs = document.querySelectorAll("img");
+      for (var i = 0; i < imgs.length; i++) {
+        imgs[i].setAttribute("draggable", "false");
+      }
+    }
+
     function installCopyGuard() {
       document.addEventListener("copy", function (e) {
         if (!isEditableTarget(e.target)) {
@@ -1517,6 +1529,21 @@
       document.addEventListener("contextmenu", function (e) {
         if (!isEditableTarget(e.target)) {
           e.preventDefault();
+        }
+      });
+
+      document.addEventListener("dragstart", function (e) {
+        if (!isEditableTarget(e.target)) {
+          e.preventDefault();
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        var k = String(e.key || "").toLowerCase();
+        if ((e.ctrlKey || e.metaKey) && (k === "c" || k === "x" || k === "a")) {
+          if (!isEditableTarget(e.target)) {
+            e.preventDefault();
+          }
         }
       });
     }
@@ -1958,6 +1985,7 @@
           byId("previewImg").src = compressedProofDataUrl;
           byId("previewMeta").textContent = "Dimampatkan (~" + kb + " KB)";
           byId("previewBox").style.display = "flex";
+          lockAllImagesDrag();
         };
         img.onerror = function () {
           clearProof();
@@ -2351,7 +2379,7 @@
           ? '<p class="feedback-comment">' + escapeHtml(item.comment) + "</p>"
           : '<p class="feedback-comment" style="color:var(--muted);font-style:italic;">Tiada feedback bertulis disertakan.</p>';
         var proofHtml = isSafeImageDataUrl(item.proof)
-          ? '<div class="proof-wrap"><img src="' + escapeHtml(item.proof) + '" alt="Bukti" onclick="openLightbox(this.src)" /></div>'
+          ? '<div class="proof-wrap"><img src="' + escapeHtml(item.proof) + '" alt="Bukti" draggable="false" onclick="openLightbox(this.src)" /></div>'
           : "";
         var fullTimeWithDay = ensureDayInTimestamp(item.timestampMYT, item.createdAt);
         var delHtml = adminUnlocked
@@ -2393,6 +2421,7 @@
           "</article>";
       }
       listEl.innerHTML = html;
+      lockAllImagesDrag();
     }
 
     function fetchCloudReviews(silent) {
@@ -2432,6 +2461,7 @@
       var proofEmpty = byId("confirmProofEmpty");
       if (isSafeImageDataUrl(payloadObj.proof)) {
         proofImg.src = payloadObj.proof;
+        proofImg.setAttribute("draggable", "false");
         proofImg.style.display = "block";
         proofEmpty.style.display = "none";
       } else {
@@ -2600,7 +2630,9 @@
 
     function openLightbox(src) {
       if (!isSafeImageDataUrl(src)) return;
-      byId("lightboxImg").src = src;
+      var lbImg = byId("lightboxImg");
+      lbImg.src = src;
+      lbImg.setAttribute("draggable", "false");
       byId("lightbox").classList.add("open");
     }
 
@@ -2843,6 +2875,7 @@
     });
 
     installCopyGuard();
+    lockAllImagesDrag();
     loadSavedTheme();
     refreshDeviceIdChip();
     byId("dbUrlInput").value = getDbUrl();
