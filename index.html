@@ -109,7 +109,7 @@
       background-position: 0 0, 0 0, 0 0;
       color: var(--text);
       line-height: 1.55;
-      padding-bottom: 88px;
+      padding-bottom: 104px;
       overflow-x: hidden;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
@@ -687,27 +687,59 @@
       padding: 6px 11px;
     }
 
-    .alert-banner {
-      padding: 11px 14px;
-      border-radius: 13px;
+    /* BOTTOM POPUP TOAST NOTIFICATION */
+    .bottom-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translate(-50%, 16px);
+      width: calc(100% - 32px);
+      max-width: 460px;
+      padding: 13px 16px;
+      border-radius: 15px;
       font-size: 0.84rem;
-      font-weight: 600;
-      margin-bottom: 14px;
-      display: none;
+      font-weight: 700;
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1000;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(8px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
     }
 
-    .alert-banner.error {
-      display: block;
-      background: rgba(251, 113, 133, 0.13);
-      border: 1px solid rgba(251, 113, 133, 0.36);
+    .bottom-toast.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0);
+    }
+
+    .bottom-toast.error {
+      background: rgba(34, 18, 28, 0.96);
+      border: 1px solid rgba(251, 113, 133, 0.52);
       color: var(--rose);
     }
 
-    .alert-banner.success {
-      display: block;
-      background: rgba(74, 222, 128, 0.13);
-      border: 1px solid rgba(74, 222, 128, 0.36);
+    .bottom-toast.success {
+      background: rgba(16, 35, 28, 0.96);
+      border: 1px solid rgba(74, 222, 128, 0.52);
       color: var(--mint);
+    }
+
+    .toast-close-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: inherit;
+      border-radius: 9px;
+      padding: 4px 9px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     /* MODAL */
@@ -1286,7 +1318,6 @@
         <h2 class="section-title">Tulis Feedback Anda</h2>
         <span class="device-id-chip" id="headerDeviceIdChip">ID: SS-...</span>
       </div>
-      <div id="formAlert" class="alert-banner"></div>
 
       <form id="reviewForm" onsubmit="submitReviewForm(event); return false;" novalidate>
         <div class="form-grid-2">
@@ -1407,6 +1438,11 @@
     </section>
   </div>
 
+  <div id="bottomToast" class="bottom-toast" role="status" aria-live="polite">
+    <span id="bottomToastMsg"></span>
+    <button type="button" class="toast-close-btn" onclick="hideBottomToast()">Tutup</button>
+  </div>
+
   <div class="confirm-modal-backdrop" id="confirmSubmitModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
     <div class="confirm-modal-card" onclick="event.stopPropagation()">
       <div class="confirm-badge">&#9888; Pengesahan Terakhir</div>
@@ -1493,6 +1529,7 @@
     var fallbackPollTimer = null;
     var highlightedReviewId = "";
     var highlightClearTimer = null;
+    var toastTimer = null;
 
     function byId(id) {
       return document.getElementById(id);
@@ -1854,16 +1891,28 @@
       if (clockEl) clockEl.textContent = formatMYT(new Date());
     }
 
+    function hideBottomToast() {
+      clearTimeout(toastTimer);
+      var toast = byId("bottomToast");
+      if (toast) {
+        toast.classList.remove("open");
+      }
+    }
+
     function showAlert(msg, type) {
-      var box = byId("formAlert");
-      box.textContent = msg;
-      box.className = "alert-banner " + type;
+      var toast = byId("bottomToast");
+      var msgEl = byId("bottomToastMsg");
+      if (!toast || !msgEl) return;
+      clearTimeout(toastTimer);
+      msgEl.textContent = msg;
+      toast.className = "bottom-toast " + (type || "error") + " open";
+      toastTimer = setTimeout(function () {
+        toast.classList.remove("open");
+      }, 4200);
     }
 
     function clearAlert() {
-      var box = byId("formAlert");
-      box.textContent = "";
-      box.className = "alert-banner";
+      hideBottomToast();
     }
 
     function escapeHtml(str) {
