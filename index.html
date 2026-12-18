@@ -1320,15 +1320,15 @@
         </div>
 
         <div class="field-group">
-          <label for="commentInput">Feedback / Komen</label>
-          <textarea id="commentInput" placeholder="Kongsi feedback pembelian anda..." maxlength="500"></textarea>
+          <label for="commentInput">Feedback / Komen *</label>
+          <textarea id="commentInput" placeholder="Kongsi feedback pembelian anda (wajib diisi)..." maxlength="500"></textarea>
         </div>
 
         <div class="field-group">
-          <label for="proofInput">Gambar Bukti Pembelian (Pilihan)</label>
+          <label for="proofInput">Gambar Bukti Pembelian *</label>
           <div class="upload-zone">
             <input type="file" id="proofInput" accept="image/jpeg,image/png,image/webp,image/*" onchange="handleProofFile(this)" />
-            <p class="field-hint">Format imej disokong (JPG, PNG, WebP). Gambar dikompres automatik sebelum dihantar.</p>
+            <p class="field-hint">Wajib muat naik gambar bukti (JPG, PNG, WebP). Gambar dikompres automatik sebelum dihantar.</p>
             <div class="preview-box" id="previewBox">
               <img id="previewImg" alt="Pratonton bukti" draggable="false" />
               <div>
@@ -1411,7 +1411,7 @@
     <div class="confirm-modal-card" onclick="event.stopPropagation()">
       <div class="confirm-badge">&#9888; Pengesahan Terakhir</div>
       <h3 class="confirm-title" id="confirmModalTitle">Anda pasti nak hantar feedback ini?</h3>
-      <p class="confirm-desc">Pastikan maklumat dan gambar bukti yang diisi sudah betul sebelum direkodkan ke papan feedback.</p>
+      <p class="confirm-desc">Pastikan maklumat, ulasan dan gambar bukti yang diisi sudah betul sebelum direkodkan ke papan feedback.</p>
       <div class="confirm-summary-box">
         <div class="confirm-summary-row">
           <span class="confirm-summary-key">Nama</span>
@@ -1424,6 +1424,10 @@
         <div class="confirm-summary-row">
           <span class="confirm-summary-key">Penilaian</span>
           <span class="confirm-summary-val" id="confirmRatingVal">-</span>
+        </div>
+        <div class="confirm-summary-row">
+          <span class="confirm-summary-key">Ulasan</span>
+          <span class="confirm-summary-val" id="confirmCommentVal">-</span>
         </div>
         <div class="confirm-proof-block">
           <span class="confirm-proof-label">Gambar Bukti Pembelian</span>
@@ -2456,6 +2460,7 @@
       byId("confirmNameVal").textContent = censorCustomerName(payloadObj.username);
       byId("confirmRobuxVal").textContent = Number(payloadObj.robux).toLocaleString("en-US") + " Robux";
       byId("confirmRatingVal").textContent = payloadObj.rating + " / 5 ★ (" + getStarQuote(payloadObj.rating) + ")";
+      byId("confirmCommentVal").textContent = payloadObj.comment;
 
       var proofImg = byId("confirmProofImg");
       var proofEmpty = byId("confirmProofEmpty");
@@ -2509,9 +2514,13 @@
         showAlert("Sila masukkan jumlah Robux yang sah (1 hingga " + MAX_ROBUX_AMOUNT.toLocaleString("en-US") + ").", "error");
         return;
       }
-      if (compressedProofDataUrl && !isSafeImageDataUrl(compressedProofDataUrl)) {
+      if (!comment) {
+        showAlert("Sila tulis ulasan / komen anda terlebih dahulu.", "error");
+        return;
+      }
+      if (!compressedProofDataUrl || !isSafeImageDataUrl(compressedProofDataUrl)) {
         clearProof();
-        showAlert("Gambar bukti tidak sah. Sila muat naik semula.", "error");
+        showAlert("Sila muat naik gambar bukti pembelian terlebih dahulu.", "error");
         return;
       }
 
@@ -2525,7 +2534,7 @@
         rating: safeRating,
         ratingQuote: getStarQuote(safeRating),
         comment: comment,
-        proof: compressedProofDataUrl || ""
+        proof: compressedProofDataUrl
       };
 
       openSubmitConfirmModal(draftReview);
