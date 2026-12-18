@@ -935,6 +935,12 @@
       color: var(--accent-3);
     }
 
+    .filter-pill.repeat-pill.active {
+      background: rgba(167, 139, 250, 0.16);
+      border-color: rgba(167, 139, 250, 0.42);
+      color: var(--accent-2);
+    }
+
     /* FEEDBACK CARDS */
     .feedback-card {
       background:
@@ -1052,6 +1058,19 @@
       border: 1px solid var(--border);
       color: var(--text);
       font-variant-numeric: tabular-nums;
+    }
+
+    .repeat-customer-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(167, 139, 250, 0.15);
+      border: 1px solid rgba(167, 139, 250, 0.38);
+      color: var(--accent-2);
     }
 
     .topup-buyer-tag {
@@ -1394,6 +1413,7 @@
         <button type="button" class="filter-pill" data-filter="3" onclick="setFilter(3)">3 &#9733;</button>
         <button type="button" class="filter-pill" data-filter="2" onclick="setFilter(2)">2 &#9733;</button>
         <button type="button" class="filter-pill" data-filter="1" onclick="setFilter(1)">1 &#9733;</button>
+        <button type="button" class="filter-pill repeat-pill" id="repeatFilterBtn" onclick="toggleRepeatOnlyFilter()">Repeat Customer (0)</button>
         <button type="button" class="filter-pill proof-pill" id="proofFilterBtn" onclick="toggleProofOnlyFilter()">Ada Bukti Gambar (0)</button>
       </div>
 
@@ -1491,6 +1511,7 @@
     var COOLDOWN_KEY = "syahstore_submit_cooldown_until_v1";
     var THEME_KEY = "syahstore_redesign_theme_v1";
     var COOLDOWN_SECONDS = 60;
+    var REPEAT_CUSTOMER_MIN_PURCHASES = 2;
     var TOPUP_BUYER_MIN_PURCHASES = 2;
     var MAX_ROBUX_AMOUNT = 1000000;
     var MAX_NAME_LENGTH = 32;
@@ -1516,6 +1537,7 @@
     var hasLoadedOnce = false;
     var selectedRating = 5;
     var activeFilter = 0;
+    var repeatOnlyFilter = false;
     var proofOnlyFilter = false;
     var activeSort = "latest";
     var compressedProofDataUrl = "";
@@ -1769,6 +1791,10 @@
       return Math.max(1, Number(countsMap[key]) || 1);
     }
 
+    function isRepeatCustomer(item, countsMap) {
+      return getPurchaseCountForItem(item, countsMap) >= REPEAT_CUSTOMER_MIN_PURCHASES;
+    }
+
     function isTopUpBuyer(item, countsMap) {
       return getPurchaseCountForItem(item, countsMap) > TOPUP_BUYER_MIN_PURCHASES;
     }
@@ -1969,6 +1995,16 @@
         } else {
           chips[i].classList.remove("active");
         }
+      }
+      renderAll();
+    }
+
+    function toggleRepeatOnlyFilter() {
+      repeatOnlyFilter = !repeatOnlyFilter;
+      var btn = byId("repeatFilterBtn");
+      if (btn) {
+        if (repeatOnlyFilter) btn.classList.add("active");
+        else btn.classList.remove("active");
       }
       renderAll();
     }
@@ -2343,14 +2379,19 @@
       var sumStars = 0;
       var sumRobux = 0;
       var proofTotalCount = 0;
+      var repeatTotalCount = 0;
       var currentMonthInfo = getMYTMonthYearKey(new Date());
       var thisMonthCount = 0;
+      var purchaseCounts = buildPurchaseCountMap(reviews);
 
       for (var i = 0; i < total; i++) {
         sumStars += Number(reviews[i].rating) || 0;
         sumRobux += Number(reviews[i].robux) || 0;
         if (isSafeImageDataUrl(reviews[i].proof)) {
           proofTotalCount += 1;
+        }
+        if (isRepeatCustomer(reviews[i], purchaseCounts)) {
+          repeatTotalCount += 1;
         }
         var itemDate = new Date(Number(reviews[i].createdAt) || 0);
         if (!isNaN(itemDate.getTime()) && getMYTMonthYearKey(itemDate).key === currentMonthInfo.key) {
@@ -2365,6 +2406,11 @@
       byId("statMonthLabel").textContent = currentMonthInfo.label;
       byId("statRobux").textContent = sumRobux.toLocaleString("en-US");
 
+      var repeatBtn = byId("repeatFilterBtn");
+      if (repeatBtn) {
+        repeatBtn.textContent = "Repeat Customer (" + repeatTotalCount + ")";
+      }
+
       var proofBtn = byId("proofFilterBtn");
       if (proofBtn) {
         proofBtn.textContent = "Ada Bukti Gambar (" + proofTotalCount + ")";
@@ -2376,16 +2422,16 @@
         return;
       }
 
-      var purchaseCounts = buildPurchaseCountMap(reviews);
-
       var filtered = [];
       for (var f = 0; f < reviews.length; f++) {
         var rItem = reviews[f];
         var rStars = Math.min(5, Math.max(1, Number(rItem.rating) || 5));
         var hasProof = isSafeImageDataUrl(rItem.proof);
+        var isRepeat = isRepeatCustomer(rItem, purchaseCounts);
         var matchStar = (activeFilter === 0 || rStars === activeFilter);
+        var matchRepeat = (!repeatOnlyFilter || isRepeat);
         var matchProof = (!proofOnlyFilter || hasProof);
-        if (matchStar && matchProof) {
+        if (matchStar && matchRepeat && matchProof) {
           filtered.push(rItem);
         }
       }
@@ -2396,6 +2442,8 @@
         var msgEmpty;
         if (total === 0) {
           msgEmpty = "Belum ada feedback lagi. Jadilah pelanggan pertama berkongsi feedback anda di SyahStore!";
+        } else if (repeatOnlyFilter) {
+          msgEmpty = "Tiada feedback daripada Repeat Customer untuk penapis ini.";
         } else if (proofOnlyFilter) {
           msgEmpty = "Tiada feedback dengan bukti gambar untuk penapis ini.";
         } else {
@@ -2421,6 +2469,9 @@
         var buyerPurchaseCount = getPurchaseCountForItem(item, purchaseCounts);
         var countTagHtml = '<span class="purchase-count-tag">' + buyerPurchaseCount + "x Beli</span>";
         var robuxCount = Number(item.robux) || 0;
+        var repeatCustomerHtml = isRepeatCustomer(item, purchaseCounts)
+          ? '<span class="repeat-customer-tag">&#8635; Repeat Customer</span>'
+          : "";
         var topupBuyerHtml = isTopUpBuyer(item, purchaseCounts)
           ? '<span class="topup-buyer-tag">&#9733; Top-Up Buyer</span>'
           : "";
@@ -2452,6 +2503,7 @@
                   '<div class="primary-pills-row">' +
                     '<span class="robux-tag">' + robuxCount.toLocaleString("en-US") + " Robux</span>" +
                     verifiedHtml +
+                    repeatCustomerHtml +
                     topupBuyerHtml +
                   "</div>" +
                 "</div>" +
@@ -2635,6 +2687,12 @@
           if (activeFilter !== 0 && activeFilter !== newReview.rating) {
             setFilter(0);
           }
+          if (repeatOnlyFilter) {
+            var nextCounts = buildPurchaseCountMap(reviews);
+            if (!isRepeatCustomer(newReview, nextCounts)) {
+              toggleRepeatOnlyFilter();
+            }
+          }
           if (proofOnlyFilter && !newReview.proof) {
             toggleProofOnlyFilter();
           }
@@ -2784,6 +2842,7 @@
         var rt = Math.min(5, Math.max(1, Number(item.rating) || 5));
         totalRobux += rbx;
         var badges = [];
+        if (isRepeatCustomer(item, purchaseCounts)) badges.push("Repeat Customer");
         if (isTopUpBuyer(item, purchaseCounts)) badges.push("Top-Up Buyer");
         if (rbx >= 1) badges.push("Pembelian Disahkan");
         var row = [
