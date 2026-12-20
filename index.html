@@ -351,14 +351,17 @@
     /* BENTO STATS */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 11px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
       margin-bottom: 20px;
     }
 
-    @media (max-width: 560px) {
+    @media (max-width: 680px) {
       .stats-grid {
         grid-template-columns: repeat(2, 1fr);
+      }
+      .stats-grid .stat-card:last-child {
+        grid-column: 1 / -1;
       }
     }
 
@@ -369,7 +372,7 @@
       background-size: 14px 14px, 100% 100%;
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 15px 12px;
+      padding: 14px 11px;
       text-align: left;
       box-shadow: 0 10px 24px rgba(4, 7, 15, 0.24);
       display: flex;
@@ -382,35 +385,38 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 6px;
+      gap: 4px;
     }
 
     .stat-label {
-      font-size: 0.69rem;
+      font-size: 0.66rem;
       font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
     }
 
     .stat-icon {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-radius: 8px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 800;
       background: rgba(255, 255, 255, 0.05);
+      flex-shrink: 0;
     }
 
     .stat-card:nth-child(1) .stat-icon { color: var(--accent-1); background: var(--accent-1-soft); }
     .stat-card:nth-child(2) .stat-icon { color: var(--accent-2); background: rgba(167, 139, 250, 0.14); }
     .stat-card:nth-child(3) .stat-icon { color: var(--mint); background: rgba(74, 222, 128, 0.13); }
     .stat-card:nth-child(4) .stat-icon { color: var(--accent-3); background: rgba(96, 165, 250, 0.14); }
+    .stat-card:nth-child(5) .stat-icon { color: #f9a8d4; background: rgba(249, 168, 212, 0.14); }
 
     .stat-value {
-      font-size: 1.42rem;
+      font-size: 1.32rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
@@ -421,9 +427,10 @@
     .stat-card:nth-child(2) .stat-value { color: var(--text); }
     .stat-card:nth-child(3) .stat-value { color: var(--mint); }
     .stat-card:nth-child(4) .stat-value { color: var(--accent-3); }
+    .stat-card:nth-child(5) .stat-value { color: #f9a8d4; }
 
     .stat-sub {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 700;
       color: var(--muted);
       margin-top: 4px;
@@ -1330,6 +1337,14 @@
         <div class="stat-value" id="statRobux">0</div>
         <div class="stat-sub">Terkumpul</div>
       </div>
+      <div class="stat-card">
+        <div class="stat-top-row">
+          <span class="stat-label">Jumlah Visit</span>
+          <span class="stat-icon">&#128065;</span>
+        </div>
+        <div class="stat-value" id="statVisits">0</div>
+        <div class="stat-sub">Kunjungan Web</div>
+      </div>
     </section>
 
     <section class="panel-card">
@@ -1506,6 +1521,8 @@
     var DEFAULT_DB_URL = "https://memory-customer-default-rtdb.asia-southeast1.firebasedatabase.app";
     var OWNER_PIN = "132343";
     var STORAGE_KEY = "syahstore_feedback_cache_v1";
+    var VISITS_CACHE_KEY = "syahstore_visits_cache_v1";
+    var VISIT_SESSION_KEY = "syahstore_visit_counted_session_v1";
     var DB_URL_KEY = "syahstore_firebase_url_v1";
     var CUSTOMER_ID_KEY = "syahstore_auto_customer_id_v1";
     var COOLDOWN_KEY = "syahstore_submit_cooldown_until_v1";
@@ -1534,6 +1551,8 @@
 
     var reviewsMap = {};
     var reviews = [];
+    var totalVisits = 0;
+    var visitCountInFlight = false;
     var hasLoadedOnce = false;
     var selectedRating = 5;
     var activeFilter = 0;
@@ -1547,7 +1566,9 @@
     var secretTapCount = 0;
     var secretTapTimer = null;
     var realtimeEventSource = null;
+    var visitsEventSource = null;
     var reconnectTimer = null;
+    var visitsReconnectTimer = null;
     var fallbackPollTimer = null;
     var highlightedReviewId = "";
     var highlightClearTimer = null;
@@ -1650,6 +1671,136 @@
       } catch (e) {
         return "";
       }
+    }
+
+    function normalizeVisitCount(rawVal) {
+      if (rawVal && typeof rawVal === "object" && "totalVisits" in rawVal) {
+        rawVal = rawVal.totalVisits;
+      }
+      var num = Number(rawVal);
+      if (!isFinite(num) || num < 0) return 0;
+      return Math.floor(num);
+    }
+
+    function renderVisitsStat() {
+      var el = byId("statVisits");
+      if (el) {
+        el.textContent = (Number(totalVisits) || 0).toLocaleString("en-US");
+      }
+    }
+
+    function saveVisitsCache() {
+      try { localStorage.setItem(VISITS_CACHE_KEY, String(totalVisits)); } catch (e) {}
+    }
+
+    function loadVisitsCache() {
+      try {
+        var raw = localStorage.getItem(VISITS_CACHE_KEY);
+        if (raw !== null) {
+          totalVisits = normalizeVisitCount(raw);
+          renderVisitsStat();
+        }
+      } catch (e) {}
+    }
+
+    function hasCountedVisitThisSession() {
+      try {
+        return sessionStorage.getItem(VISIT_SESSION_KEY) === "1";
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function markVisitCountedThisSession() {
+      try {
+        sessionStorage.setItem(VISIT_SESSION_KEY, "1");
+      } catch (e) {}
+    }
+
+    function incrementCloudVisitsOnce() {
+      if (hasCountedVisitThisSession() || visitCountInFlight) return;
+      visitCountInFlight = true;
+      var visitsUrl = getDbUrl() + "/site_visits/totalVisits.json";
+
+      fetch(visitsUrl, { cache: "no-store" })
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then(function (currentVal) {
+          var nextVal = normalizeVisitCount(currentVal) + 1;
+          return fetch(visitsUrl, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(nextVal)
+          }).then(function (putRes) {
+            if (!putRes.ok) throw new Error("HTTP " + putRes.status);
+            return putRes.json();
+          });
+        })
+        .then(function (savedVal) {
+          totalVisits = normalizeVisitCount(savedVal);
+          markVisitCountedThisSession();
+          saveVisitsCache();
+          renderVisitsStat();
+        })
+        .catch(function () {
+          // Kekalkan nilai cache tempatan jika gagal menulis ke awan buat sementara waktu
+        })
+        .finally(function () {
+          visitCountInFlight = false;
+        });
+    }
+
+    function startVisitsRealtimeStream() {
+      if (visitsEventSource) {
+        try { visitsEventSource.close(); } catch (e) {}
+        visitsEventSource = null;
+      }
+      clearTimeout(visitsReconnectTimer);
+
+      if (typeof window.EventSource === "undefined") {
+        return;
+      }
+
+      var streamUrl = getDbUrl() + "/site_visits.json";
+      try {
+        var es = new EventSource(streamUrl);
+        visitsEventSource = es;
+
+        es.addEventListener("put", function (event) {
+          try {
+            var msg = JSON.parse(event.data || "{}");
+            if (msg.path === "/") {
+              totalVisits = normalizeVisitCount(msg.data);
+            } else if (msg.path === "/totalVisits") {
+              totalVisits = normalizeVisitCount(msg.data);
+            }
+            saveVisitsCache();
+            renderVisitsStat();
+          } catch (err) {}
+        });
+
+        es.addEventListener("patch", function (event) {
+          try {
+            var msg = JSON.parse(event.data || "{}");
+            if (msg.data && typeof msg.data === "object" && "totalVisits" in msg.data) {
+              totalVisits = normalizeVisitCount(msg.data.totalVisits);
+              saveVisitsCache();
+              renderVisitsStat();
+            }
+          } catch (err) {}
+        });
+
+        es.onerror = function () {
+          try { es.close(); } catch (e) {}
+          visitsEventSource = null;
+          clearTimeout(visitsReconnectTimer);
+          visitsReconnectTimer = setTimeout(function () {
+            startVisitsRealtimeStream();
+          }, 3500);
+        };
+      } catch (e) {}
     }
 
     function isInSilentCooldown() {
@@ -2213,7 +2364,7 @@
       saveLocalCache();
       renderAll();
       if (adminUnlocked) {
-        byId("adminStatus").textContent = "Realtime aktif (" + reviews.length + " feedback).";
+        byId("adminStatus").textContent = "Realtime aktif (" + reviews.length + " feedback, " + totalVisits + " visit).";
       }
     }
 
@@ -2257,7 +2408,7 @@
       saveLocalCache();
       renderAll();
       if (adminUnlocked) {
-        byId("adminStatus").textContent = "Realtime dikemas kini (" + reviews.length + " feedback).";
+        byId("adminStatus").textContent = "Realtime dikemas kini (" + reviews.length + " feedback, " + totalVisits + " visit).";
       }
     }
 
@@ -2405,6 +2556,7 @@
       byId("statMonth").textContent = thisMonthCount.toLocaleString("en-US");
       byId("statMonthLabel").textContent = currentMonthInfo.label;
       byId("statRobux").textContent = sumRobux.toLocaleString("en-US");
+      renderVisitsStat();
 
       var repeatBtn = byId("repeatFilterBtn");
       if (repeatBtn) {
@@ -2534,6 +2686,19 @@
         renderSkeletonFeed();
       }
       var url = getDbUrl() + "/reviews.json";
+      var visitsUrl = getDbUrl() + "/site_visits/totalVisits.json";
+
+      fetch(visitsUrl, { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (vData) {
+          if (vData !== null && vData !== undefined) {
+            totalVisits = normalizeVisitCount(vData);
+            saveVisitsCache();
+            renderVisitsStat();
+          }
+        })
+        .catch(function () {});
+
       fetch(url, { cache: "no-store" })
         .then(function (res) {
           if (!res.ok) throw new Error("HTTP " + res.status);
@@ -2816,6 +2981,8 @@
       try { localStorage.setItem(DB_URL_KEY, safeVal); } catch (e) {}
       fetchCloudReviews();
       startRealtimeStream();
+      startVisitsRealtimeStream();
+      incrementCloudVisitsOnce();
     }
 
     function exportSummaryCsv() {
@@ -2861,7 +3028,7 @@
       }
 
       lines.push("");
-      lines.push(["Jumlah Feedback", reviews.length, "Jumlah Robux Terjual", totalRobux].map(escapeCsvCell).join(","));
+      lines.push(["Jumlah Feedback", reviews.length, "Jumlah Robux Terjual", totalRobux, "Jumlah Visit", totalVisits].map(escapeCsvCell).join(","));
 
       var csvContent = "\uFEFF" + lines.join("\r\n");
       var blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
@@ -2988,6 +3155,9 @@
         if (!realtimeEventSource) {
           startRealtimeStream();
         }
+        if (!visitsEventSource) {
+          startVisitsRealtimeStream();
+        }
       }
     });
 
@@ -2999,10 +3169,13 @@
     setRating(5);
     updateClock();
     setInterval(updateClock, 1000);
+    loadVisitsCache();
     loadLocalCache();
     renderAll();
+    incrementCloudVisitsOnce();
     fetchCloudReviews();
     startRealtimeStream();
+    startVisitsRealtimeStream();
     fallbackPollTimer = setInterval(function () {
       if (!realtimeEventSource || realtimeEventSource.readyState !== 1) {
         fetchCloudReviews(true);
