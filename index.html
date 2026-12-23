@@ -1343,7 +1343,7 @@
           <span class="stat-icon">&#128065;</span>
         </div>
         <div class="stat-value" id="statVisits">0</div>
-        <div class="stat-sub" id="statVisitsSub">Kunjungan Web</div>
+        <div class="stat-sub" id="statVisitsSub">1 ID = 1 Visit</div>
       </div>
     </section>
 
@@ -1522,7 +1522,7 @@
     var OWNER_PIN = "132343";
     var STORAGE_KEY = "syahstore_feedback_cache_v1";
     var VISITS_CACHE_KEY = "syahstore_visits_cache_v1";
-    var VISIT_SESSION_KEY = "syahstore_visit_counted_session_v1";
+    var VISITOR_RECORDED_KEY = "syahstore_visitor_recorded_id_v1";
     var OWNER_DEVICE_KEY = "syahstore_owner_device_flag_v1";
     var DB_URL_KEY = "syahstore_firebase_url_v1";
     var CUSTOMER_ID_KEY = "syahstore_auto_customer_id_v1";
@@ -1553,6 +1553,7 @@
     var reviewsMap = {};
     var reviews = [];
     var totalVisits = 0;
+    var visitorsMap = {};
     var visitCountInFlight = false;
     var hasLoadedOnce = false;
     var selectedRating = 5;
@@ -1691,12 +1692,29 @@
     }
 
     function normalizeVisitCount(rawVal) {
-      if (rawVal && typeof rawVal === "object" && "totalVisits" in rawVal) {
-        rawVal = rawVal.totalVisits;
+      if (rawVal && typeof rawVal === "object") {
+        if ("totalVisits" in rawVal) {
+          rawVal = rawVal.totalVisits;
+        } else if ("visitors" in rawVal && rawVal.visitors && typeof rawVal.visitors === "object") {
+          return Object.keys(rawVal.visitors).length;
+        }
       }
       var num = Number(rawVal);
       if (!isFinite(num) || num < 0) return 0;
       return Math.floor(num);
+    }
+
+    function computeVisitsFromState(siteVisitsData) {
+      if (siteVisitsData && typeof siteVisitsData === "object") {
+        if (siteVisitsData.visitors && typeof siteVisitsData.visitors === "object") {
+          visitorsMap = siteVisitsData.visitors;
+          return Object.keys(visitorsMap).length;
+        }
+        if ("totalVisits" in siteVisitsData) {
+          return normalizeVisitCount(siteVisitsData.totalVisits);
+        }
+      }
+      return normalizeVisitCount(siteVisitsData);
     }
 
     function renderVisitsStat() {
@@ -1706,7 +1724,7 @@
       }
       var subEl = byId("statVisitsSub");
       if (subEl) {
-        subEl.textContent = isOwnerDevice() ? "Kunjungan Web (Owner dikecuali)" : "Kunjungan Web";
+        subEl.textContent = isOwnerDevice() ? "1 ID = 1 Visit (Owner dikecuali)" : "1 ID = 1 Visit";
       }
     }
 
@@ -1724,46 +1742,92 @@
       } catch (e) {}
     }
 
-    function hasCountedVisitThisSession() {
+    function hasRecordedVisitorId(visitorId) {
+      var cleanId = sanitizeCustomerIdValue(visitorId);
+      if (!cleanId) return false;
+      if (visitorsMap && typeof visitorsMap === "object" && cleanId in visitorsMap) {
+        return true;
+      }
       try {
-        return sessionStorage.getItem(VISIT_SESSION_KEY) === "1";
+        return localStorage.getItem(VISITOR_RECORDED_KEY) === cleanId;
       } catch (e) {
         return false;
       }
     }
 
-    function markVisitCountedThisSession() {
+    function markVisitorIdRecorded(visitorId) {
+      var cleanId = sanitizeCustomerIdValue(visitorId);
+      if (!cleanId) return;
+      visitorsMap[cleanId] = Date.now();
       try {
-        sessionStorage.setItem(VISIT_SESSION_KEY, "1");
+        localStorage.setItem(VISITOR_RECORDED_KEY, cleanId);
       } catch (e) {}
     }
 
-    function incrementCloudVisitsOnce() {
-      if (isOwnerDevice() || hasCountedVisitThisSession() || visitCountInFlight) return;
-      visitCountInFlight = true;
-      var visitsUrl = getDbUrl() + "/site_visits/totalVisits.json";
+    function recordUniqueVisitByIdOnce() {
+      if (isOwnerDevice() || visitCountInFlight) return;
+      var visitorId = getOrCreateAutoCustomerId();
+      if (!visitorId || hasRecordedVisitorId(visitorId)) return;
 
-      fetch(visitsUrl, { cache: "no-store" })
+      visitCountInFlight = true;
+      var base = getDbUrl();
+      var visitorEntryUrl = base + "/site_visits/visitors/" + encodeURIComponent(visitorId) + ".json";
+      var allVisitorsUrl = base + "/site_visits/visitors.json";
+      var totalVisitsUrl = base + "/site_visits/totalVisits.json";
+
+      fetch(visitorEntryUrl, { cache: "no-store" })
         .then(function (res) {
           if (!res.ok) throw new Error("HTTP " + res.status);
           return res.json();
         })
-        .then(function (currentVal) {
-          var nextVal = normalizeVisitCount(currentVal) + 1;
-          return fetch(visitsUrl, {
+        .then(function (existingEntry) {
+          if (existingEntry !== null && existingEntry !== undefined) {
+            markVisitorIdRecorded(visitorId);
+            return fetch(allVisitorsUrl, { cache: "no-store" })
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .then(function (vMap) {
+                if (vMap && typeof vMap === "object") {
+                  visitorsMap = vMap;
+                  totalVisits = Object.keys(vMap).length;
+                  saveVisitsCache();
+                  renderVisitsStat();
+                }
+              });
+          }
+
+          return fetch(visitorEntryUrl, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(nextVal)
-          }).then(function (putRes) {
-            if (!putRes.ok) throw new Error("HTTP " + putRes.status);
-            return putRes.json();
-          });
-        })
-        .then(function (savedVal) {
-          totalVisits = normalizeVisitCount(savedVal);
-          markVisitCountedThisSession();
-          saveVisitsCache();
-          renderVisitsStat();
+            body: JSON.stringify(Date.now())
+          })
+            .then(function (putRes) {
+              if (!putRes.ok) throw new Error("HTTP " + putRes.status);
+              return putRes.json();
+            })
+            .then(function () {
+              markVisitorIdRecorded(visitorId);
+              return fetch(allVisitorsUrl, { cache: "no-store" });
+            })
+            .then(function (listRes) {
+              return listRes.ok ? listRes.json() : null;
+            })
+            .then(function (vMap) {
+              var uniqueCount;
+              if (vMap && typeof vMap === "object") {
+                visitorsMap = vMap;
+                uniqueCount = Object.keys(vMap).length;
+              } else {
+                uniqueCount = Math.max(normalizeVisitCount(totalVisits) + 1, 1);
+              }
+              totalVisits = uniqueCount;
+              saveVisitsCache();
+              renderVisitsStat();
+              return fetch(totalVisitsUrl, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(uniqueCount)
+              }).catch(function () {});
+            });
         })
         .catch(function () {})
         .finally(function () {
@@ -1791,9 +1855,42 @@
           try {
             var msg = JSON.parse(event.data || "{}");
             if (msg.path === "/") {
-              totalVisits = normalizeVisitCount(msg.data);
+              if (msg.data && typeof msg.data === "object") {
+                if (msg.data.visitors && typeof msg.data.visitors === "object") {
+                  visitorsMap = msg.data.visitors;
+                  totalVisits = Object.keys(visitorsMap).length;
+                } else if ("totalVisits" in msg.data) {
+                  totalVisits = normalizeVisitCount(msg.data.totalVisits);
+                } else {
+                  totalVisits = normalizeVisitCount(msg.data);
+                }
+              } else {
+                totalVisits = normalizeVisitCount(msg.data);
+              }
+            } else if (msg.path === "/visitors") {
+              if (msg.data && typeof msg.data === "object") {
+                visitorsMap = msg.data;
+                totalVisits = Object.keys(visitorsMap).length;
+              } else if (msg.data === null) {
+                visitorsMap = {};
+                totalVisits = 0;
+              }
+            } else if (msg.path && msg.path.indexOf("/visitors/") === 0) {
+              var vid = msg.path.replace(/^\/visitors\//, "").split("/")[0];
+              if (vid) {
+                if (msg.data === null || msg.data === undefined) {
+                  delete visitorsMap[vid];
+                } else {
+                  visitorsMap[vid] = msg.data;
+                }
+                totalVisits = Object.keys(visitorsMap).length;
+              }
             } else if (msg.path === "/totalVisits") {
-              totalVisits = normalizeVisitCount(msg.data);
+              if (Object.keys(visitorsMap).length > 0) {
+                totalVisits = Object.keys(visitorsMap).length;
+              } else {
+                totalVisits = normalizeVisitCount(msg.data);
+              }
             }
             saveVisitsCache();
             renderVisitsStat();
@@ -1803,8 +1900,13 @@
         es.addEventListener("patch", function (event) {
           try {
             var msg = JSON.parse(event.data || "{}");
-            if (msg.data && typeof msg.data === "object" && "totalVisits" in msg.data) {
-              totalVisits = normalizeVisitCount(msg.data.totalVisits);
+            if (msg.data && typeof msg.data === "object") {
+              if (msg.data.visitors && typeof msg.data.visitors === "object") {
+                visitorsMap = msg.data.visitors;
+                totalVisits = Object.keys(visitorsMap).length;
+              } else if ("totalVisits" in msg.data && Object.keys(visitorsMap).length === 0) {
+                totalVisits = normalizeVisitCount(msg.data.totalVisits);
+              }
               saveVisitsCache();
               renderVisitsStat();
             }
@@ -2384,7 +2486,7 @@
       saveLocalCache();
       renderAll();
       if (adminUnlocked) {
-        byId("adminStatus").textContent = "Realtime aktif (" + reviews.length + " feedback, " + totalVisits + " visit).";
+        byId("adminStatus").textContent = "Realtime aktif (" + reviews.length + " feedback, " + totalVisits + " visit unik).";
       }
     }
 
@@ -2428,7 +2530,7 @@
       saveLocalCache();
       renderAll();
       if (adminUnlocked) {
-        byId("adminStatus").textContent = "Realtime dikemas kini (" + reviews.length + " feedback, " + totalVisits + " visit).";
+        byId("adminStatus").textContent = "Realtime dikemas kini (" + reviews.length + " feedback, " + totalVisits + " visit unik).";
       }
     }
 
@@ -2706,13 +2808,13 @@
         renderSkeletonFeed();
       }
       var url = getDbUrl() + "/reviews.json";
-      var visitsUrl = getDbUrl() + "/site_visits/totalVisits.json";
+      var siteVisitsUrl = getDbUrl() + "/site_visits.json";
 
-      fetch(visitsUrl, { cache: "no-store" })
+      fetch(siteVisitsUrl, { cache: "no-store" })
         .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (vData) {
-          if (vData !== null && vData !== undefined) {
-            totalVisits = normalizeVisitCount(vData);
+        .then(function (svData) {
+          if (svData !== null && svData !== undefined) {
+            totalVisits = computeVisitsFromState(svData);
             saveVisitsCache();
             renderVisitsStat();
           }
@@ -2969,7 +3071,7 @@
         byId("toggleAdminBtn").textContent = "Sorok Panel";
         byId("lockAdminBtn").style.display = "inline-flex";
         byId("adminSubtitle").textContent = "Mod Admin Aktif • Butang padam dipaparkan";
-        byId("adminStatus").textContent = "Mod Pemilik aktif (Peranti dikecualikan daripada kiraan visit).";
+        byId("adminStatus").textContent = "Mod Pemilik aktif (1 ID = 1 Visit, peranti dikecualikan).";
         renderAll();
       } else {
         byId("pinInput").value = "";
@@ -3003,7 +3105,7 @@
       fetchCloudReviews();
       startRealtimeStream();
       startVisitsRealtimeStream();
-      incrementCloudVisitsOnce();
+      recordUniqueVisitByIdOnce();
     }
 
     function exportSummaryCsv() {
@@ -3049,7 +3151,7 @@
       }
 
       lines.push("");
-      lines.push(["Jumlah Feedback", reviews.length, "Jumlah Robux Terjual", totalRobux, "Jumlah Visit", totalVisits].map(escapeCsvCell).join(","));
+      lines.push(["Jumlah Feedback", reviews.length, "Jumlah Robux Terjual", totalRobux, "Jumlah Visit Unik", totalVisits].map(escapeCsvCell).join(","));
 
       var csvContent = "\uFEFF" + lines.join("\r\n");
       var blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
@@ -3193,7 +3295,7 @@
     loadVisitsCache();
     loadLocalCache();
     renderAll();
-    incrementCloudVisitsOnce();
+    recordUniqueVisitByIdOnce();
     fetchCloudReviews();
     startRealtimeStream();
     startVisitsRealtimeStream();
