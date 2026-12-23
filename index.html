@@ -1343,7 +1343,7 @@
           <span class="stat-icon">&#128065;</span>
         </div>
         <div class="stat-value" id="statVisits">0</div>
-        <div class="stat-sub">Kunjungan Web</div>
+        <div class="stat-sub" id="statVisitsSub">Kunjungan Web</div>
       </div>
     </section>
 
@@ -1523,6 +1523,7 @@
     var STORAGE_KEY = "syahstore_feedback_cache_v1";
     var VISITS_CACHE_KEY = "syahstore_visits_cache_v1";
     var VISIT_SESSION_KEY = "syahstore_visit_counted_session_v1";
+    var OWNER_DEVICE_KEY = "syahstore_owner_device_flag_v1";
     var DB_URL_KEY = "syahstore_firebase_url_v1";
     var CUSTOMER_ID_KEY = "syahstore_auto_customer_id_v1";
     var COOLDOWN_KEY = "syahstore_submit_cooldown_until_v1";
@@ -1576,6 +1577,22 @@
 
     function byId(id) {
       return document.getElementById(id);
+    }
+
+    function isOwnerDevice() {
+      if (adminUnlocked) return true;
+      try {
+        return localStorage.getItem(OWNER_DEVICE_KEY) === "1";
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function markOwnerDevice() {
+      try {
+        localStorage.setItem(OWNER_DEVICE_KEY, "1");
+      } catch (e) {}
+      renderVisitsStat();
     }
 
     function isEditableTarget(el) {
@@ -1687,6 +1704,10 @@
       if (el) {
         el.textContent = (Number(totalVisits) || 0).toLocaleString("en-US");
       }
+      var subEl = byId("statVisitsSub");
+      if (subEl) {
+        subEl.textContent = isOwnerDevice() ? "Kunjungan Web (Owner dikecuali)" : "Kunjungan Web";
+      }
     }
 
     function saveVisitsCache() {
@@ -1718,7 +1739,7 @@
     }
 
     function incrementCloudVisitsOnce() {
-      if (hasCountedVisitThisSession() || visitCountInFlight) return;
+      if (isOwnerDevice() || hasCountedVisitThisSession() || visitCountInFlight) return;
       visitCountInFlight = true;
       var visitsUrl = getDbUrl() + "/site_visits/totalVisits.json";
 
@@ -1744,9 +1765,7 @@
           saveVisitsCache();
           renderVisitsStat();
         })
-        .catch(function () {
-          // Kekalkan nilai cache tempatan jika gagal menulis ke awan buat sementara waktu
-        })
+        .catch(function () {})
         .finally(function () {
           visitCountInFlight = false;
         });
@@ -1834,6 +1853,7 @@
     }
 
     function revealAdminSection() {
+      markOwnerDevice();
       byId("adminBox").classList.add("visible-to-owner");
       byId("pinBox").style.display = "block";
       byId("pinInput").focus();
@@ -2941,6 +2961,7 @@
     function unlockAdmin() {
       if (byId("pinInput").value.trim() === OWNER_PIN) {
         adminUnlocked = true;
+        markOwnerDevice();
         byId("adminBox").classList.add("visible-to-owner");
         byId("pinInput").value = "";
         byId("pinBox").style.display = "none";
@@ -2948,7 +2969,7 @@
         byId("toggleAdminBtn").textContent = "Sorok Panel";
         byId("lockAdminBtn").style.display = "inline-flex";
         byId("adminSubtitle").textContent = "Mod Admin Aktif • Butang padam dipaparkan";
-        byId("adminStatus").textContent = "Mod Pemilik aktif (Auto ID peranti: " + getOrCreateAutoCustomerId() + ").";
+        byId("adminStatus").textContent = "Mod Pemilik aktif (Peranti dikecualikan daripada kiraan visit).";
         renderAll();
       } else {
         byId("pinInput").value = "";
