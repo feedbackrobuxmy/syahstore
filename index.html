@@ -1462,6 +1462,7 @@
         </div>
         <div class="admin-actions">
           <button type="button" class="btn btn-secondary" onclick="saveDbAndSync()">Simpan URL &amp; Tarik Data</button>
+          <button type="button" class="btn btn-danger" onclick="resetVisitsManual()">Reset Visit ke 0</button>
           <button type="button" class="btn btn-secondary" onclick="exportSummaryCsv()">Eksport Ringkasan (.csv)</button>
           <button type="button" class="btn btn-secondary" onclick="exportBackupJson()">Muat Turun Sandaran (.json)</button>
           <button type="button" class="btn btn-secondary" onclick="triggerImportJson()">Upload / Pulih Sandaran (.json)</button>
@@ -1523,6 +1524,7 @@
     var STORAGE_KEY = "syahstore_feedback_cache_v1";
     var VISITS_CACHE_KEY = "syahstore_visits_cache_v1";
     var VISITOR_RECORDED_KEY = "syahstore_visitor_recorded_id_v1";
+    var VISITS_RESET_DONE_KEY = "syahstore_visits_reset_done_v2";
     var OWNER_DEVICE_KEY = "syahstore_owner_device_flag_v1";
     var DB_URL_KEY = "syahstore_firebase_url_v1";
     var CUSTOMER_ID_KEY = "syahstore_auto_customer_id_v1";
@@ -1734,6 +1736,14 @@
 
     function loadVisitsCache() {
       try {
+        var done = localStorage.getItem(VISITS_RESET_DONE_KEY) === "1";
+        if (!done) {
+          totalVisits = 0;
+          visitorsMap = {};
+          saveVisitsCache();
+          renderVisitsStat();
+          return;
+        }
         var raw = localStorage.getItem(VISITS_CACHE_KEY);
         if (raw !== null) {
           totalVisits = normalizeVisitCount(raw);
@@ -1762,6 +1772,69 @@
       try {
         localStorage.setItem(VISITOR_RECORDED_KEY, cleanId);
       } catch (e) {}
+    }
+
+    function performVisitsResetRequest() {
+      var base = getDbUrl();
+      var resetPayload = {
+        totalVisits: 0,
+        visitors: {},
+        resetAt: Date.now()
+      };
+      visitorsMap = {};
+      totalVisits = 0;
+      saveVisitsCache();
+      renderVisitsStat();
+
+      try {
+        localStorage.removeItem(VISITOR_RECORDED_KEY);
+        localStorage.setItem(VISITS_RESET_DONE_KEY, "1");
+      } catch (e) {}
+
+      return fetch(base + "/site_visits.json", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(resetPayload)
+      }).then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      });
+    }
+
+    function resetVisitsManual() {
+      if (!adminUnlocked) return;
+      performVisitsResetRequest()
+        .then(function () {
+          byId("adminStatus").textContent = "Jumlah visit telah di-reset ke 0 di awan.";
+          showAlert("Jumlah visit berjaya di-reset ke 0.", "success");
+        })
+        .catch(function (err) {
+          byId("adminStatus").textContent = "Gagal reset visit di awan: " + err.message;
+        });
+    }
+
+    function initVisitsLifecycle() {
+      var alreadyReset = false;
+      try { alreadyReset = localStorage.getItem(VISITS_RESET_DONE_KEY) === "1"; } catch (e) {}
+
+      if (!alreadyReset) {
+        visitCountInFlight = true;
+        performVisitsResetRequest()
+          .then(function () {
+            visitCountInFlight = false;
+            startVisitsRealtimeStream();
+            recordUniqueVisitByIdOnce();
+          })
+          .catch(function () {
+            visitCountInFlight = false;
+            startVisitsRealtimeStream();
+            recordUniqueVisitByIdOnce();
+          });
+        return;
+      }
+
+      startVisitsRealtimeStream();
+      recordUniqueVisitByIdOnce();
     }
 
     function recordUniqueVisitByIdOnce() {
@@ -3295,10 +3368,9 @@
     loadVisitsCache();
     loadLocalCache();
     renderAll();
-    recordUniqueVisitByIdOnce();
     fetchCloudReviews();
     startRealtimeStream();
-    startVisitsRealtimeStream();
+    initVisitsLifecycle();
     fallbackPollTimer = setInterval(function () {
       if (!realtimeEventSource || realtimeEventSource.readyState !== 1) {
         fetchCloudReviews(true);
